@@ -1,0 +1,133 @@
+{
+    "schema_version": 1,
+    "id": "a3e401c4-d618-45b8-97c4-3ab54312490f",
+    "task_name": "liitos/blobstore-gc-recovery",
+    "trial_name": "blobstore-gc-recovery__BtKb4Je",
+    "trial_uri": "file:///Users/harshchauhan/Desktop/ExamForAI/runs/harbor/harbor-nop-arm64/blobstore-gc-recovery__BtKb4Je",
+    "task_id": {
+        "path": "tasks/blobstore-gc-recovery"
+    },
+    "source": null,
+    "task_checksum": "5e336407a99c6727b1d5c0870af24714f521da0bb9bc9886de6b5ca28717e815",
+    "config": {
+        "schema_version": 1,
+        "task": {
+            "path": "tasks/blobstore-gc-recovery",
+            "git_url": null,
+            "git_commit_id": null,
+            "name": null,
+            "ref": null,
+            "overwrite": false,
+            "download_dir": null,
+            "source": null
+        },
+        "trial_name": "blobstore-gc-recovery__BtKb4Je",
+        "trials_dir": "runs/harbor/harbor-nop-arm64",
+        "install_only": false,
+        "timeout_multiplier": 1.0,
+        "agent_timeout_multiplier": null,
+        "verifier_timeout_multiplier": null,
+        "agent_setup_timeout_multiplier": null,
+        "environment_build_timeout_multiplier": null,
+        "agent": {
+            "name": "nop",
+            "import_path": null,
+            "model_name": null,
+            "base_url": null,
+            "model_api_key_name": null,
+            "model_api_format": null,
+            "skip_model_parsing": false,
+            "n_concurrent": null,
+            "concurrency_group": null,
+            "skills": [],
+            "override_timeout_sec": null,
+            "override_setup_timeout_sec": null,
+            "max_timeout_sec": null,
+            "resume_trajectory": false,
+            "load_trajectory": null,
+            "extra_allowed_hosts": [],
+            "kwargs": {},
+            "mcp_servers": []
+        },
+        "user_agent": null,
+        "environment": {
+            "type": "docker",
+            "import_path": null,
+            "force_build": false,
+            "delete": true,
+            "stream": false,
+            "record": false,
+            "cpu_enforcement_policy": "auto",
+            "memory_enforcement_policy": "auto",
+            "override_cpus": null,
+            "override_memory_mb": null,
+            "override_storage_mb": null,
+            "override_gpus": null,
+            "override_tpu": null,
+            "mounts": null,
+            "extra_docker_compose": [],
+            "kwargs": {},
+            "extra_allowed_hosts": []
+        },
+        "verifier": {
+            "override_timeout_sec": null,
+            "max_timeout_sec": null,
+            "disable": false
+        },
+        "override_error_policy": {},
+        "artifacts": [],
+        "extra_instruction_paths": [],
+        "extra_instructions": [],
+        "job_id": "22953ce9-747d-42e1-b35a-439fac969fc0",
+        "source_trial": null
+    },
+    "agent_info": {
+        "name": "nop",
+        "version": "1.0.0",
+        "model_info": null
+    },
+    "agent_result": {
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null,
+        "model_usage": null,
+        "rollout_details": null,
+        "metadata": null
+    },
+    "verifier_result": {
+        "rewards": {
+            "reward": 0,
+            "c1_production_store_repaired": 0,
+            "c2_gc_safe_with_concurrent_pushes": 0,
+            "c3_incomplete_manifest_rejected": 0,
+            "c4_crash_safe_gc": 0,
+            "c5_upload_digest_verified": 0,
+            "c6_bounded_memory": 0,
+            "c7_upload_sessions_and_durability": 0,
+            "c8_api_layout_compatible": 1
+        }
+    },
+    "verifier_environment_mode": "separate",
+    "exception_info": null,
+    "started_at": "2026-12-15T02:05:21.991723Z",
+    "finished_at": "2026-12-15T02:05:43.471342Z",
+    "environment_setup": {
+        "started_at": "2026-12-15T02:05:22.020841Z",
+        "finished_at": "2026-12-15T02:05:23.700657Z"
+    },
+    "agent_setup": {
+        "started_at": "2026-12-15T02:05:23.700718Z",
+        "finished_at": "2026-12-15T02:05:23.700768Z"
+    },
+    "agent_execution": {
+        "started_at": "2026-12-15T02:05:23.700858Z",
+        "finished_at": "2026-12-15T02:05:23.706001Z"
+    },
+    "verifier": {
+        "started_at": "2026-12-15T02:05:27.499024Z",
+        "finished_at": "2026-12-15T02:05:43.471312Z"
+    },
+    "step_results": null,
+    "reward_valid": true
+}

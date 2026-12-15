@@ -1,0 +1,26 @@
+{
+ "run_id": "20261215-080812-gemini-00-cdhj",
+ "stage": "invalid",
+ "provider": "gemini",
+ "model": "gemini-4-hydrogen",
+ "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+ "platform": "linux/arm64",
+ "harness": "eval_runner.py v1",
+ "max_steps": 150,
+ "max_minutes": 75,
+ "run_cap_usd": 0.0,
+ "temperature": null,
+ "started": "2026-12-15T08:08:12",
+ "status": "invalid",
+ "end_reason": "api_error: giving up after 6 attempts: URLError(SSLCertVerificationError(1, '[SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed: unable to get local issuer certificate (_ssl.c:1032)'))",
+ "steps": 0,
+ "agent_seconds": 276.3,
+ "usd": 0.0,
+ "tokens": {
+  "prompt": 0,
+  "completion": 0,
+  "cached": 0
+ },
+ "reward": null,
+ "criteria": {}
+}

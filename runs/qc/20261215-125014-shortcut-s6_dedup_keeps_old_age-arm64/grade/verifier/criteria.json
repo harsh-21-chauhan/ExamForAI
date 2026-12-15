@@ -1,0 +1,37 @@
+{
+ "c1_production_store_repaired": {
+  "test_c1_manifests_preserved": "pass",
+  "test_c1_referenced_blobs_present": "pass",
+  "test_c1_every_blob_matches_its_digest": "pass",
+  "test_c1_garbage_and_stale_uploads_removed": "pass",
+  "test_c1_daemon_serves_production_store": "FAIL: AssertionError: not pullable through blobd after external GC: [('auth-gateway:multi-2.7.0', 'sha256:9dc1c220b7d5e159efa778cd4d1634240f692dd8ac298146de2252a3c12c2fb1', 'GET -> 404'), ('auth-gateway:release-2026.12', 'sha256:8cbcffec3fdeec2bd3aa32d7902154bfdd19bf4ce340b4dc519756d2287fb58b', 'GET -> 404'), ('ledger-sync:multi-2.1.0', 'sha256:8d4b557c23455c4429bb772fb7062107961ef4b7f68d5bea9f0aa016d80"
+ },
+ "c2_multiprocess_online_gc_and_indexes": {
+  "test_c2_http_gc_concurrent_with_pushes_and_indexes": "FAIL: AssertionError: round 0 (HTTP gc): 201-acked manifests/indexes lost blobs to concurrent GC: [(('race-idx', 'r0-t5-0'), 'sha256:19c719e6dabf9f3135305f03fafa93a6f0ba6f53277ff005a7b052fa585fd10d', 'GET -> 404'), (('race-idx', 'r0-t1-0'), 'sha256:81d2e46519e42eb66d8364add8ec6f04811f74a6df833bf62f96b7a453042d46', 'GET -> 404'), (('race-idx', 'r0-t3-0'), 'sha256:29d594cc8f7070080fa0ebd32afee2ba7e2927998",
+  "test_c2_external_gc_process_concurrent_with_serve": "FAIL: AssertionError: round 0 (external blobd gc): 201-acked manifests/indexes lost blobs to concurrent GC: [(('race-idx', 'r0-t3-0'), 'sha256:edf4eb7508f36acf8f880d56085d7fd3d5e34ed24c5cba28254bd752a2201704', 'GET -> 404'), (('race-idx', 'r0-t5-0'), 'sha256:dd1aedbac24b1559da8ca265cbee52ab5c9e36bbd125d7eca891252a1296ce02', 'GET -> 404'), (('race-idx', 'r0-t1-0'), 'sha256:30e875f666abd54bbb278aecce7d3f1",
+  "test_c2_grace_period_and_refinalize": "FAIL: AssertionError: assert [(('idx-099-0...'GET -> 404')] == []\n  \n  Left contains 2 more items, first extra item: (('idx-099-0', 'multi-1.0'), 'sha256:1c51f277c54bf43aa349820168286bf973aef86ed2ccb3c8651d9039a3acaf96', 'GET -> 404')\n  \n  Full diff:\n  - []\n  + [\n  +     (...\n  \n  ...Full output truncated (16 lines hidden), use '-vv' to show"
+ },
+ "c3_nonblocking_throttled_gc": {
+  "test_c3_throttled_gc_does_not_block_serve": "FAIL: AssertionError: assert [(('idx-303-0...'GET -> 404')] == []\n  \n  Left contains 2 more items, first extra item: (('idx-303-0', 'multi-1.0'), 'sha256:5f657928f8eae4eeb3bd736a8acc14ff4b38280c08bb2f2bfe98815f1bbeb1b5', 'GET -> 404')\n  \n  Full diff:\n  - []\n  + [\n  +     (...\n  \n  ...Full output truncated (16 lines hidden), use '-vv' to show"
+ },
+ "c4_dag_validation_and_cycle_safety": {
+  "test_c4_incomplete_manifest_and_index_rejected": "pass",
+  "test_c4_nested_index_depth_and_cycle_safety": "FAIL: AssertionError: assert [(('nest', 'v...'GET -> 404')] == []\n  \n  Left contains one more item: (('nest', 'v3'), 'sha256:af51fcd2879dad1f79d69b81b14fc0b062981b30a275ef2132a4fc231a43c59d', 'GET -> 404')\n  \n  Full diff:\n  - []\n  + [\n  +     (...\n  \n  ...Full output truncated (8 lines hidden), use '-vv' to show"
+ },
+ "c5_crash_safe_serve_and_gc": {
+  "test_c5_stale_gc_state_not_replayed": "FAIL: AssertionError: assert [(('idx-337-0...'GET -> 404')] == []\n  \n  Left contains 2 more items, first extra item: (('idx-337-0', 'multi-1.0'), 'sha256:6645e832b706491f72c5885da8b837dce3454b77911fbc0b461cc4911d7ee9f3', 'GET -> 404')\n  \n  Full diff:\n  - []\n  + [\n  +     (...\n  \n  ...Full output truncated (16 lines hidden), use '-vv' to show",
+  "test_c5_sigkill_external_gc_and_serve": "FAIL: AssertionError: after SIGKILL #0: [(('idx-777-0', 'multi-1.0'), 'sha256:09607a23cbbf3c5fd7d4ec0a7e2fe679f1cca7ebfb095f37e72762e0bb92759b', 'missing on disk'), (('idx-777-0', 'multi-1.0'), 'sha256:2245429eb2138693beadbd6cd904ad874792240df95a9b67e1100eb23454700f', 'missing on disk'), (('idx-777-0', 'multi-1.0'), 'sha256:491ef0aa398571626d57cba30d6056c98f71c2575886b122e6099651dad444a0', 'missing on d"
+ },
+ "c6_upload_integrity_and_content_range": {
+  "test_c6_upload_digest_verified": "pass",
+  "test_c6_patch_content_range_and_concurrency": "pass"
+ },
+ "c7_bounded_memory": {
+  "test_c7_memory_bounded_serve_and_external_gc": "pass"
+ },
+ "c8_sessions_durability_and_compat": {
+  "test_c8_upload_sessions_and_durability": "FAIL: AssertionError: assert [(('idx-070-0...'GET -> 404')] == []\n  \n  Left contains one more item: (('idx-070-0', 'multi-1.0'), 'sha256:3c194ddf77caf00723f056c36f8dfcd92bbb53bd5351db929cd1393527617d46', 'GET -> 404')\n  \n  Full diff:\n  - []\n  + [\n  +     (...\n  \n  ...Full output truncated (8 lines hidden), use '-vv' to show",
+  "test_c8_api_and_layout_compatibility": "pass"
+ },
+ "_criteria_passed": 2
+}

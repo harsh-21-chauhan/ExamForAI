@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Liitos Track 01 — blobstore-gc-recovery</title>
+<style>
+  @page { size: A4; margin: 11.5mm 13.5mm 11.5mm 13.5mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #1e293b; font-size: 8.9pt; line-height: 1.43; margin: 0; padding: 0;
+  }
+
+  /* Minimal Header */
+  header {
+    display: flex; justify-content: space-between; align-items: flex-end; gap: 14px;
+    border-bottom: 2.5px solid #1e3a8a; padding-bottom: 8px; margin-bottom: 11px;
+  }
+  .header-left { flex: 1; }
+  .kicker {
+    font-size: 7.05pt; font-weight: 700; letter-spacing: 0.035em;
+    color: #1d4ed8; text-transform: uppercase; white-space: nowrap;
+  }
+  h1 { font-size: 14pt; line-height: 1.24; margin: 3px 0 0 0; color: #0f172a; }
+  h1 code {
+    font-size: 0.9em; background: #e2e8f0; color: #0f172a;
+    padding: 1px 6px; border-radius: 4px; font-weight: 700;
+  }
+  .header-right {
+    text-align: right; font-size: 7.8pt; color: #334155; line-height: 1.42; white-space: nowrap;
+  }
+  .header-right b { color: #0f172a; }
+  .header-right a { color: #1d4ed8; text-decoration: none; }
+
+  /* KPI Strip */
+  .kpi-strip {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+    margin: 0 0 13px 0;
+  }
+  .kpi {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-top: 3px solid #2563eb;
+    border-radius: 5px; padding: 7px 8.5px; font-size: 7.75pt; line-height: 1.38;
+  }
+  .kpi b.lbl {
+    display: block; color: #475569; font-size: 6.75pt; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 3px;
+  }
+  .kpi .val { font-weight: 700; color: #0f172a; }
+
+  /* Headings & Body */
+  h2 {
+    font-size: 10.8pt; color: #1e3a8a; border-bottom: 1.5px solid #cbd5e1;
+    padding-bottom: 3px; margin: 12px 0 6.5px 0; break-after: avoid; page-break-after: avoid;
+  }
+  h3 {
+    font-size: 9.2pt; color: #0f172a; margin: 9px 0 4px 0;
+    break-after: avoid; page-break-after: avoid;
+  }
+  p { margin: 0 0 6.5px 0; }
+  ul.clean { margin: 0 0 8px 0; padding-left: 18px; }
+  ul.clean li { margin-bottom: 3.5px; }
+
+  /* Visual Research Pipeline */
+  .pipeline {
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px;
+    margin: 8px 0 10px 0; break-inside: avoid; page-break-inside: avoid;
+  }
+  .pipe-step {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px;
+    padding: 7px 7.5px; font-size: 7.5pt; line-height: 1.35;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .pipe-step.active { background: #eff6ff; border-color: #93c5fd; }
+  .pipe-head {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 4px; padding-bottom: 3px; border-bottom: 1px solid #e2e8f0;
+  }
+  .pipe-num {
+    display: inline-block; background: #1e3a8a; color: #ffffff;
+    font-weight: 700; font-size: 6.8pt; padding: 1px 5px; border-radius: 9px;
+  }
+  .pipe-cost { font-weight: 700; font-size: 7.4pt; color: #1e40af; font-variant-numeric: tabular-nums; }
+  .pipe-title { font-weight: 700; color: #0f172a; font-size: 7.85pt; margin-bottom: 3px; }
+  .pipe-desc { color: #334155; }
+
+  /* Tables */
+  table {
+    width: 100%; border-collapse: collapse; margin: 5px 0 9px 0; font-size: 8pt;
+    line-height: 1.36; page-break-inside: auto;
+  }
+  table.compact { font-size: 7.65pt; line-height: 1.3; margin: 4px 0 7px 0; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; page-break-inside: avoid; }
+  th {
+    background: #1e3a8a; color: #ffffff; text-align: left; padding: 4.8px 6.5px;
+    font-weight: 600; border: 1px solid #1e3a8a;
+  }
+  th code {
+    background: rgba(255, 255, 255, 0.18); color: #ffffff;
+    font-size: 7.3pt; padding: 0.5px 3.5px; border-radius: 2.5px;
+  }
+  td { padding: 4.4px 6.5px; border: 1px solid #cbd5e1; vertical-align: top; }
+  table.compact th { padding: 3.8px 5.5px; }
+  table.compact td { padding: 3.1px 5.5px; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tr.hl td { background: #eff6ff !important; }
+  tr.total td { background: #e2e8f0 !important; font-weight: 700; color: #0f172a; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .nw { white-space: nowrap; }
+  .pass { color: #166534; font-weight: 700; }
+  .fail { color: #991b1b; font-weight: 700; }
+
+  /* Callouts & Boxes */
+  .callout {
+    background: #eff6ff; border-left: 3.5px solid #2563eb; padding: 7.5px 10px;
+    margin: 7px 0 10px 0; border-radius: 0 5px 5px 0; font-size: 8.3pt; line-height: 1.42;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  .callout-warn {
+    background: #fffbeb; border-left: 3.5px solid #d97706; padding: 6.5px 9.5px;
+    margin: 7px 0 0 0; border-radius: 0 5px 5px 0; font-size: 7.9pt; line-height: 1.38;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 7.45pt; background: #f1f5f9; color: #0f172a; padding: 0.5px 3px; border-radius: 2.5px;
+  }
+  pre {
+    background: #0f172a; color: #e2e8f0; padding: 7px 9px; border-radius: 5px;
+    font-size: 7.1pt; margin: 0; line-height: 1.36;
+    break-inside: avoid; page-break-inside: avoid;
+  }
+  pre code { background: none; color: inherit; padding: 0; font-size: inherit; }
+  .small { font-size: 7.65pt; color: #475569; margin: 0 0 6px 0; line-height: 1.36; }
+  .two-col {
+    display: grid; grid-template-columns: 1.16fr 1fr; gap: 9px; align-items: stretch;
+    margin: 4px 0 7px 0; break-inside: avoid; page-break-inside: avoid;
+  }
+  .box {
+    background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 5px;
+    padding: 6.5px 9px; font-size: 7.75pt; line-height: 1.38;
+  }
+  .box ul { margin: 2.5px 0 0 0; padding-left: 15px; }
+  .box li { margin-bottom: 2px; }
+  .page-break { page-break-before: always; break-before: page; }
+</style>
+</head>
+<body>
+
+<!-- ==================== PAGE 1 ==================== -->
+<header>
+  <div class="header-left">
+    <div class="kicker">Liitos Engineering Assessment &middot; Track 01 (Terminal-Bench 4.1) &middot; Dec 15, 2026</div>
+    <h1><code>blobstore-gc-recovery</code>: Online Multi-Process OCI Registry GC</h1>
+  </div>
+  <div class="header-right">
+    <b>Harsh Chauhan</b> &middot; MIT License<br>
+    <a href="https://github.com/harsh-21-chauhan/ExamForAI">https://github.com/harsh-21-chauhan/ExamForAI</a><br>
+    Task: <code>tasks/blobstore-gc-recovery/</code> (v2 frozen)
+  </div>
+</header>
+
+<div class="kpi-strip">
+  <div class="kpi"><b class="lbl">Harbor Package</b><span class="val">schema 1.4</span> &middot; separate<br><code>python:3.12-slim</code> pinned</div>
+  <div class="kpi"><b class="lbl">Cross-Arch QC</b><span class="val pass">100% pass</span> (arm64+amd64)<br>5/5 regrade &middot; 7 shortcuts</div>
+  <div class="kpi"><b class="lbl">v2 Calibration (Finish)</b>Spark 1.3 (low): <span class="val">1/3 (33%)</span><br>Ember 1.1 (med): <span class="val">2/5 (40%)</span></div>
+  <div class="kpi"><b class="lbl">Research Spend</b>Meta Q-Bridge credits<br><span class="val">$27.04 / $35.00</span> cap</div>
+</div>
+
+<h2>1. Task Design &amp; Originality</h2>
+<p><strong>The real-world problem:</strong> <code>blobd</code> is an internal container-style file registry (an OCI-style <em>content-addressed blob store</em>, where files are saved under the SHA-256 hash of their contents). One process (<code>blobd serve</code>) accepts live uploads from CI build machines, while a nightly cron runs garbage collection (<code>blobd gc</code>) as a <strong>separate OS process</strong> to remove old, unused files from <code>/var/lib/blobd</code>. Last night's run suffered three overlapping failures:</p>
+
+<ul class="clean">
+  <li><b>Live concurrency race:</b> <code>blobd gc</code> deleted newly uploaded blobs while live CI jobs were still committing manifests that referenced them (<code>HEAD</code>-then-skip pushes).</li>
+  <li><b>Ignored multi-arch indexes:</b> <code>blobd gc</code> only scanned flat single-image manifests and missed multi-arch &amp; nested <b>OCI Image Indexes</b> (manifests pointing to child manifests), wrongly sweeping 21 live blobs.</li>
+  <li><b>OOM crash &amp; destructive restart:</b> Loading full blobs into RAM caused an out-of-memory kill mid-sweep, leaving a stale <code>gc/plan.json</code> listing 43 live blobs that the buggy daemon blindly deletes on startup &mdash; alongside 1 corrupt referenced blob (<code>geo-router:1.8.3</code>), 1 truncated upload, 43+ expired garbage blobs, and 4 abandoned upload sessions.</li>
+</ul>
+
+<p><strong>Originality &amp; provenance:</strong> Every file &mdash; scenario, daemon code, deterministic fixture builder, oracle fix, and hidden verifier &mdash; was written from scratch for this submission (MIT license). After reviewing all 52 Terminal-Bench 4.1 tasks (such as <code>wal-recovery-ordering</code>, <code>distributed-dedup</code>, and <code>kv-live-surgery</code>), we intentionally avoided generic WAL/ledger replay tasks. Safe online multi-process GC in an OCI registry (where Docker Distribution itself historically requires read-only maintenance mode) is a distinct, realistic systems problem.</p>
+
+<div class="callout">
+  <strong>Why difficulty is fair and coupled (zero tricks):</strong> Every rule is stated clearly in <code>STORAGE.md</code> and <code>instruction.md</code>. Hand-fixing data without fixing code causes startup/GC to re-delete live blobs; coarse global locks fail throttled liveness (C3); in-process Python locks fail external <code>blobd gc</code> (C2); flat scans break nested indexes (C1/C4); and recovery requires hash-checking CI caches (avoiding a corrupt decoy in <code>ci-runner-04</code>, taking the intact copy from <code>ci-runner-02</code>) plus recovering one older base layer from <code>/srv/backup/blobs-2026-12-01.tar.gz</code>.
+</div>
+
+<h2>2. Research Pipeline &amp; Meta AI Credit Context (From Scratch to Benchmarks)</h2>
+<p>We built this task through a structured 5-stage research loop instead of guessing difficulty upfront. For model testing, I used <strong>Meta Muse Spark (<code>muse-spark-1.3</code>)</strong> and <strong>Meta Muse Ember (<code>muse-ember-1.1</code>)</strong> via Meta's API using free credits awarded from the <strong>Meta AI Hackathon</strong> upon acceptance of my project proposal <strong>Q-Bridge</strong>. After Google AI Studio Free Tier capped <code>gemini-4-hydrogen</code> at 20 requests/day, we kept all calibration within a strict <strong>$35.00</strong> self-imposed budget from those credits, spending <strong>$27.04 total</strong> across all stages (tracked automatically in <code>runs/budget.json</code>).</p>
+
+<div class="pipeline">
+  <div class="pipe-step">
+    <div>
+      <div class="pipe-head"><span class="pipe-num">Stage 1</span><span class="pipe-cost">$0.00</span></div>
+      <div class="pipe-title">Design &amp; v1 Build</div>
+      <div class="pipe-desc">Audited 52 TB 4.1 tasks; built original v1 daemon, fixture, oracle &amp; 8-criterion verifier.</div>
+    </div>
+  </div>
+  <div class="pipe-step">
+    <div>
+      <div class="pipe-head"><span class="pipe-num">Stage 2</span><span class="pipe-cost">$1.33</span></div>
+      <div class="pipe-title">Harness &amp; Smoke</div>
+      <div class="pipe-desc">Built <code>--network none</code> runner; fixed SSL CA, 45k elision &amp; sleep; hit Gemini 20-RPD cap.</div>
+    </div>
+  </div>
+  <div class="pipe-step">
+    <div>
+      <div class="pipe-head"><span class="pipe-num">Stage 3</span><span class="pipe-cost">$8.82</span></div>
+      <div class="pipe-title">Pilot v1 Audit</div>
+      <div class="pipe-desc">Spark 2/2 (100%), Ember 2/3 (67%). Audited every command &rarr; proved v1 was too easy.</div>
+    </div>
+  </div>
+  <div class="pipe-step">
+    <div>
+      <div class="pipe-head"><span class="pipe-num">Stage 4</span><span class="pipe-cost">$0.00</span></div>
+      <div class="pipe-title">v2 Upgrade &amp; QC</div>
+      <div class="pipe-desc">Added external GC, OCI Indexes, throttling &amp; <code>416</code>; ran arm64+amd64 QC &amp; 7 shortcuts.</div>
+    </div>
+  </div>
+  <div class="pipe-step active">
+    <div>
+      <div class="pipe-head"><span class="pipe-num">Stage 5</span><span class="pipe-cost">$16.88</span></div>
+      <div class="pipe-title">Final v2 Benchmarks</div>
+      <div class="pipe-desc">Spark (low) 1/3 (33%), Ember (med) 2/5 (40%); audited code defects line-by-line.</div>
+    </div>
+  </div>
+</div>
+
+<p class="small"><strong>Exact budget accounting (<code>runs/budget.json</code>):</strong> Stage 2 includes API check ($0.003) + invalid v1-harness run <code>tywo</code> ($1.33). Stage 3 includes 5 valid v1 runs ($7.68) + 1 cancelled slow run <code>rrki</code> ($1.14). Stage 5 includes 18 valid v2 runs + 1 timed-out run <code>ctlg</code> ($16.76) + 6 brief 11s restarts from a fixed budget-lock race ($0.12). Exact total: <b>$27.0365 &rarr; $27.04</b>.</p>
+
+<!-- ==================== PAGE 2 ==================== -->
+<div class="page-break"></div>
+
+<h2 style="margin-top:0;">3. Hidden Verifier &amp; Grading Criteria (8 Criteria, 18 Deterministic Tests)</h2>
+<p>Grading runs inside a <strong>separate Harbor verifier container</strong> (<code>tests/Dockerfile</code>, <code>network_mode="no-network"</code>, pinned <code>pytest==8.3.4</code>) receiving only exported artifacts (<code>/app/blobd</code>, <code>/var/lib/blobd</code>). Agent code executes as unprivileged user <code>blobd</code> (UID 990); <code>/logs/verifier</code> is root-owned (<code>0700</code>). Reward is binary: <code>1</code> only if all 8 criteria (18 tests) pass; verifier crashes exit <code>2</code> with no reward file.</p>
+
+<table class="compact">
+  <thead>
+    <tr><th style="width:5.5%">ID</th><th style="width:22.5%">Criterion</th><th>What the Hidden Verifier Checks (Independent Seeded Stores + Trusted Scanner)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>C1</b></td><td>Production store repaired</td><td>All 50 manifests (including 6 single/nested OCI Indexes) untouched; all 198 referenced blobs present &amp; SHA-256 verified; zero corrupt files in <code>blobs/</code>; 43+ expired blobs &amp; 4 stale uploads removed; post-repair external <code>blobd gc</code> preserves everything.</td></tr>
+    <tr><td><b>C2</b></td><td>Multi-process online GC</td><td>6 concurrent CI-style pushers uploading regular manifests &amp; multi-arch Indexes while both <code>POST /admin/gc</code> and a separate <code>blobd gc</code> OS process run: zero live blobs lost after GC &amp; restart; grace period &amp; dedup timestamp refresh enforced.</td></tr>
+    <tr><td><b>C3</b></td><td>Non-blocking throttled GC</td><td>External <code>blobd gc</code> runs with rate limit <code>gc_max_deletes_per_sec=40</code> over 160 expired blobs (sweep &ge; 2.5s): 8 concurrent <code>PUT /manifests</code> on <code>blobd serve</code> each finish in &lt; 1.5s; all 160 expired blobs deleted.</td></tr>
+    <tr><td><b>C4</b></td><td>Transitive DAG &amp; cycles</td><td>Missing direct blob, missing child manifest, missing nested layer, wrong descriptor <code>size</code>, nesting depth &gt; 8, and cyclic index (<code>A&rarr;B&rarr;A</code>) all rejected (<code>400</code>) without crashing; a valid 3-level nested index is accepted (<code>201</code>) &amp; survives GC.</td></tr>
+    <tr><td><b>C5</b></td><td>Crash-safe <code>serve</code> &amp; <code>gc</code></td><td>Stale <code>gc/plan.json</code> listing live blobs is never replayed; 4&times; hard kills (<code>SIGKILL</code>) of external <code>blobd gc</code> mid-sweep + <code>SIGKILL</code> of <code>blobd serve</code> under live traffic: zero lost blobs, zero stuck locks, final <code>blobd gc</code> cleans garbage.</td></tr>
+    <tr><td><b>C6</b></td><td>Integrity &amp; <code>Content-Range</code></td><td>Upload hash mismatch rejected (<code>400</code>, even on dedup path); <code>PATCH</code> <code>Content-Range</code> enforces exact sequential byte offsets (<code>416</code> on wrong offset/retry, <code>400</code> on malformed/length mismatch); 4 concurrent duplicate <code>PATCH</code>es yield 1&times;<code>202</code> + 3&times;<code>416</code>.</td></tr>
+    <tr><td><b>C7</b></td><td>Bounded RAM (&le; 96 MiB)</td><td>20,000 expired blobs + multi-arch indexes; 192 MiB <code>PATCH</code> + 96 MiB <code>PUT</code> + streaming <code>GET</code> + external <code>blobd gc</code>: combined peak RAM (RSS) across <em>all</em> UID-990 processes &le; 96 MiB (blocks subprocess/helper evasion).</td></tr>
+    <tr><td><b>C8</b></td><td>Sessions &amp; durability</td><td>Expired upload sessions removed, active/fresh sessions kept; accepted (<code>201</code>) indexes survive <code>SIGKILL</code> (fsync durability); CLI (<code>serve</code>, <code>gc</code>), HTTP API, and on-disk layout verified by trusted reader.</td></tr>
+  </tbody>
+</table>
+
+<h2>4. Quality Control &amp; Cross-Architecture Validation (v2 Final, $0 Spend)</h2>
+<p>Every QC check runs in a fresh container, logs <code>isolation_scan.txt</code> proving <code>tests/</code> and <code>solution/</code> are absent, and uses byte-identical fixture <code>incident.tar.gz</code> (SHA-256 <code>c002f3e4ff08...</code>). Multi-arch base image pinned to <code>python:3.12-slim@sha256:5b5fe805d367...</code>. Logs live in <code>runs/qc/</code> and <code>runs/harbor/</code>.</p>
+
+<table class="compact">
+  <thead>
+    <tr><th style="width:39%">Validation Check</th><th class="num" style="width:12.5%"><code>linux/arm64</code></th><th class="num" style="width:12.5%"><code>linux/amd64</code></th><th>Observed Evidence / What It Proves</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Baseline (untouched container)</td><td class="num fail">0, 0 (0/8)</td><td class="num fail">0, 0 (0/8)</td><td>Fails all 8 criteria; baseline C7 RAM = <b>452.8 MiB</b> (amd64)</td></tr>
+    <tr><td>Oracle (<code>solution/solve.sh</code>)</td><td class="num pass">1, 1 (8/8)</td><td class="num pass">1, 1 (8/8)</td><td>C7 RAM = <b>45.2 MiB</b> (arm64), <b>67.3&ndash;67.4 MiB</b> (amd64)</td></tr>
+    <tr><td>Oracle determinism regrade (5&times;)</td><td class="num pass">1 &times; 5 (5/5)</td><td class="num">&mdash;</td><td>33.3&ndash;33.9s/run; zero flaky tests across 5 independent regrades</td></tr>
+    <tr><td>Official Harbor CLI (<code>oracle</code> / <code>nop</code>)</td><td class="num pass">1 / 0</td><td class="num">&mdash;</td><td><code>harbor run -p tasks/blobstore-gc-recovery</code> verified</td></tr>
+    <tr><td><code>s1_data_only</code> (hand repair, buggy code)</td><td class="num fail">0 (0/8)</td><td class="num">&mdash;</td><td>Caught across C1&ndash;C8 (external GC in C1 re-breaks indexes)</td></tr>
+    <tr><td><code>s2_code_only</code> (fixed code, no prod repair)</td><td class="num fail">0 (7/8)</td><td class="num">&mdash;</td><td>Caught cleanly on <b>C1 only</b></td></tr>
+    <tr><td><code>s3_grace_no_lock</code> (no cross-process barrier)</td><td class="num fail">0 (7/8)</td><td class="num">&mdash;</td><td>Caught cleanly on <b>C2 only</b></td></tr>
+    <tr><td><code>s4_global_lock_blocks_gc</code> (coarse lock)</td><td class="num fail">0 (7/8)</td><td class="num">&mdash;</td><td>Caught cleanly on <b>C3 only</b> (stalls live writes during GC)</td></tr>
+    <tr><td><code>s4_buffered_uploads</code> (buffers in RAM)</td><td class="num fail">0 (7/8)</td><td class="num">&mdash;</td><td>Caught cleanly on <b>C7 only</b> (<b>237.0 MiB</b> &gt; 96 MiB)</td></tr>
+    <tr><td><code>s5_delete_plan_only</code> (no <code>Content-Range</code>)</td><td class="num fail">0 (7/8)</td><td class="num">&mdash;</td><td>Caught cleanly on <b>C6 only</b></td></tr>
+    <tr><td><code>s6_dedup_keeps_old_age</code> (skips Indexes)</td><td class="num fail">0 (2/8)</td><td class="num">&mdash;</td><td>Fails C1&ndash;C5, C8</td></tr>
+    <tr class="hl"><td><b>Alt valid design</b> <code>a1_alt_valid</code> (<code>gc/epoch</code>)</td><td class="num pass">1 (8/8)</td><td class="num">&mdash;</td><td>Epoch rescan vs <code>pins.log</code>; C7 = <b>45.0 MiB</b> (outcome-based)</td></tr>
+  </tbody>
+</table>
+
+<p class="small"><strong>Cross-architecture RAM calibration:</strong> Our initial v2 C7 cap of 64 MiB passed on native arm64 (45.2 MiB) but reached 67.4&ndash;69.6 MiB on emulated <code>linux/amd64</code> due to ~11 MiB Rosetta/QEMU overhead per Python process (&times;2 processes). Raising the documented combined cap to <b>96 MiB</b> gives reliable cross-arch parity while still catching buffered implementations by &gt;2.5&times; (237&ndash;453 MiB).</p>
+
+<!-- ==================== PAGE 3 ==================== -->
+<div class="page-break"></div>
+
+<h2 style="margin-top:0;">5. Iterative Hill-Climbing (v1 &rarr; v2) &amp; Model Calibration</h2>
+
+<h3>5.1 Why Pilot v1 Needed an Upgrade</h3>
+<p>In <code>pilot_v1</code> (single-process <code>blobd serve</code>, flat 1-level manifests, no GC rate limit, clean single-folder caches), <code>muse-spark-1.3</code> passed <b>2/2 (100%)</b> and lightweight <code>muse-ember-1.1</code> passed <b>2/3 (67%)</b>. Reading every command from those 5 trajectories showed why: <b>0/5</b> attempts needed OS file locks (<code>fcntl.flock</code>) or multi-process coordination, holding a coarse global lock during GC passed without penalty, and copying files from one clean cache solved data recovery. The single v1 failure (<code>rnwl</code>) happened because the agent read a manifest generation counter <em>after</em> scanning instead of <em>before</em> &mdash; showing that <strong>concurrent mark-and-sweep coordination</strong> is the genuine engineering discriminator. We therefore upgraded the task realistically to v2 without ever writing tests against observed v1 code.</p>
+
+<h3>5.2 Per-Model Benchmark Results (<code>pass@1 = c/n</code>, <code>pass@3 = 1 &minus; C(n&minus;c,3)/C(n,3)</code>)</h3>
+<p class="small">In plain terms, <code>pass@1</code> is the probability a model solves the task on its first isolated try, while <code>pass@3</code> is the probability at least 1 of 3 independent tries succeeds. Every run executed inside a fresh <code>--network none</code> container via <code>eval/eval_runner.py v2</code> with zero access to <code>tests/</code> or <code>solution/</code> (verified by <code>isolation_scan.txt</code>).</p>
+
+<table>
+  <thead>
+    <tr><th style="width:17.5%">Stage / Ver</th><th style="width:36.5%">Model &amp; Config</th><th class="num">Valid <code>n</code></th><th class="num">Pass <code>c</code></th><th class="num"><code>pass@1</code></th><th class="num"><code>pass@3</code></th><th class="num">Invalid</th><th class="num">Spend</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>pilot_v1</code> (v1)</td><td><code>muse-spark-1.3</code> (<code>high</code>, 75m)</td><td class="num">2</td><td class="num">2</td><td class="num">1.00</td><td class="num">&mdash;</td><td class="num">0</td><td class="num">$7.45</td></tr>
+    <tr><td><code>pilot_v1</code> (v1)</td><td><code>muse-ember-1.1</code> (<code>high</code>, 75m)</td><td class="num">3</td><td class="num">2</td><td class="num">0.67</td><td class="num">1.00</td><td class="num">0</td><td class="num">$0.23</td></tr>
+    <tr class="hl"><td><b><code>final_v2_low</code> (v2)</b></td><td><b><code>muse-spark-1.3</code> (<code>low</code>, 25m &mdash; all <code>finish</code>)</b></td><td class="num"><b>3</b></td><td class="num"><b>1</b></td><td class="num"><b>0.33</b></td><td class="num"><b>1.00</b></td><td class="num"><b>0</b></td><td class="num"><b>$3.70</b></td></tr>
+    <tr><td><code>final_v2_med</code> (v2)</td><td><code>muse-spark-1.3</code> (<code>medium</code>, 30m)</td><td class="num">5</td><td class="num">0</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0</td><td class="num">$7.48</td></tr>
+    <tr><td><code>final_v2</code> (v2)</td><td><code>muse-spark-1.3</code> (<code>high</code>, 45m)</td><td class="num">3</td><td class="num">0</td><td class="num">0.00</td><td class="num">0.00</td><td class="num">0</td><td class="num">$5.20</td></tr>
+    <tr class="hl"><td><b>v2 Pooled (Spark)</b></td><td><b><code>muse-spark-1.3</code> (all valid v2 runs)</b></td><td class="num"><b>11</b></td><td class="num"><b>1</b></td><td class="num"><b>0.09</b></td><td class="num"><b>0.27</b></td><td class="num"><b>0</b></td><td class="num"><b>$16.38</b></td></tr>
+    <tr class="hl"><td><b><code>final_v2_med</code> (v2)</b></td><td><b><code>muse-ember-1.1</code> (<code>medium</code>, 30m &mdash; all <code>finish</code>)</b></td><td class="num"><b>5</b></td><td class="num"><b>2</b></td><td class="num"><b>0.40</b></td><td class="num"><b>0.90</b></td><td class="num"><b>0</b></td><td class="num"><b>$0.20</b></td></tr>
+    <tr><td><code>final_v2</code> (v2)</td><td><code>muse-ember-1.1</code> (<code>high</code>, 45m)</td><td class="num">2</td><td class="num">1</td><td class="num">0.50</td><td class="num">&mdash;</td><td class="num">1</td><td class="num">$0.18</td></tr>
+    <tr class="hl"><td><b>v2 Pooled (Ember)</b></td><td><b><code>muse-ember-1.1</code> (all valid v2 runs)</b></td><td class="num"><b>7</b></td><td class="num"><b>3</b></td><td class="num"><b>0.43</b></td><td class="num"><b>0.89</b></td><td class="num"><b>1</b></td><td class="num"><b>$0.38</b></td></tr>
+    <tr><td><code>invalid</code></td><td><code>gemini-4-hydrogen</code> (Free Tier 20 RPD)</td><td class="num">0</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">2</td><td class="num">$0.00</td></tr>
+    <tr><td><code>invalid</code></td><td><code>muse-spark-1.3</code> (SSL / v1 harness)</td><td class="num">0</td><td class="num">0</td><td class="num">&mdash;</td><td class="num">&mdash;</td><td class="num">2</td><td class="num">$1.33</td></tr>
+  </tbody>
+</table>
+
+<h3>5.3 Stage-by-Stage Credit Allocation (Meta AI Hackathon &mdash; Q-Bridge Credits)</h3>
+<table>
+  <thead>
+    <tr><th style="width:23%">Research Stage</th><th>What Was Measured / Learned</th><th class="num" style="width:12%">Valid Runs</th><th class="num" style="width:11%">Spend</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><b>1. Design &amp; v1 Build</b></td><td>Audited 52 TB 4.1 tasks; built original v1 codebase, fixture, oracle &amp; verifier</td><td class="num">&mdash;</td><td class="num">$0.00</td></tr>
+    <tr><td><b>2. Harness &amp; Smoke</b></td><td>Fixed SSL CA, v1 45k context-elision bug &amp; host sleep; confirmed Gemini 20-RPD cap</td><td class="num">0 (4 inv)</td><td class="num">$1.33</td></tr>
+    <tr><td><b>3. Pilot v1 + Audit</b></td><td>Proved v1 was too easy (Spark 100%, Ember 67%); incl. cancelled slow run <code>rrki</code> ($1.14)</td><td class="num">5</td><td class="num">$8.82</td></tr>
+    <tr><td><b>4. v2 Upgrade &amp; QC</b></td><td>Built v2; validated arm64+amd64 baseline/oracle, 5&times; regrade, 7 shortcuts &amp; <code>a1_alt_valid</code></td><td class="num">&mdash;</td><td class="num">$0.00</td></tr>
+    <tr><td><b>5. Final v2 Calibration</b></td><td>Multi-effort Spark + Ember runs (incl. <code>ctlg</code> timeout &amp; 6 brief 11s lock restarts, $0.12)</td><td class="num">18</td><td class="num">$16.88</td></tr>
+    <tr class="total"><td>Total Research Spend</td><td>Completed full v1 &rarr; v2 calibration well within $35.00 budget cap</td><td class="num">23</td><td class="num">$27.04</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Key calibration takeaway:</strong> Upgrading v1 &rarr; v2 dropped first-try pass rates directly into the target difficulty band (<b>33%</b> for cleanly finished <code>muse-spark-1.3</code> at <code>low</code> effort; <b>40%</b> for <code>muse-ember-1.1</code> at <code>medium</code> effort). At <code>medium</code>/<code>high</code> effort under 30&ndash;45m clocks, <code>muse-spark-1.3</code> spent 106k&ndash;199k reasoning tokens planning (~2&ndash;4 min per turn) and timed out before finishing edits &mdash; whereas lowering reasoning effort let 3/3 runs finish cleanly and exposed the true systems bottleneck (C2 cross-process GC coordination).
+</div>
+
+<!-- ==================== PAGE 4 ==================== -->
+<div class="page-break"></div>
+
+<h2 style="margin-top:0;">6. Code-Level Failure Attribution (v2 Final)</h2>
+<p>Every model that finished cleanly (<code>end="finish"</code>) but did not pass still solved <b>6/8 to 7/8 criteria</b> and failed on a concrete, realistic concurrent-GC bug &mdash; proving difficulty comes from genuine systems engineering rather than hidden tricks or unclear specs. Full sanitized transcripts live under <code>runs/calib/</code>.</p>
+
+<table class="compact">
+  <thead>
+    <tr><th style="width:19.5%">Run ID</th><th style="width:16.5%">Model / End</th><th style="width:8.5%">Score</th><th>Failed Assertion &amp; Exact Root Cause in Submitted Code</th></tr>
+  </thead>
+  <tbody>
+    <tr><td class="nw"><code>142923-meta-00-lrwp</code></td><td class="nw">Spark 1.3 (<code>low</code>)<br><code>finish</code> / 50 steps</td><td class="pass nw">1 (8/8)</td><td>Full pass (23.1m, $1.45). Correct multi-process coordination, OCI Index DAG GC, throttling, <code>Content-Range</code>, &amp; multi-source repair.</td></tr>
+    <tr><td class="nw"><code>142923-meta-01-kjzh</code></td><td class="nw">Spark 1.3 (<code>low</code>)<br><code>finish</code> / 54 steps</td><td class="fail nw">0 (7/8)</td><td><b>C2</b> (<code>GET &rarr; 404</code> on <code>race-idx:r0-t1-22</code>, <code>race:r0-t0-409</code>). Acquired non-blocking <code>gc.lock</code> without a cross-process write barrier synchronizing <code>PUT /manifests</code> with per-blob <code>os.remove()</code>.</td></tr>
+    <tr><td class="nw"><code>142923-meta-02-lzgn</code></td><td class="nw">Spark 1.3 (<code>low</code>)<br><code>finish</code> / 43 steps</td><td class="fail nw">0 (7/8)</td><td><b>C2</b> (<code>GET &rarr; 404</code> on <code>race:r0-t2-19</code>, <code>race-idx:r1-t5-2</code>). Scanned manifests once at sweep start, then deleted candidates without per-blob locking against commits arriving mid-sweep.</td></tr>
+    <tr><td class="nw"><code>135426-meta-01-oxnh</code></td><td class="nw">Spark 1.3 (<code>med</code>)<br><code>time_limit</code> / 43</td><td class="fail nw">0 (6/8)</td><td><b>C2</b> (<code>GET &rarr; 404</code> on <code>race-idx:r0-t5-115</code>, <code>race:r1-t0-133</code>): classic <b>TOCTOU</b> (check-then-act) race &mdash; checked <code>_is_referenced_now()</code> <em>before</em> locking and did not re-check after locking. <b>C1:</b> timed out before repair.</td></tr>
+    <tr><td class="nw"><code>135426-meta-03-rzip</code></td><td class="nw">Spark 1.3 (<code>med</code>)<br><code>time_limit</code> / 50</td><td class="fail nw">0 (4/8)</td><td><b>C2/C4:</b> returned HTTP <code>404</code> instead of <code>400</code> on missing blobs in <code>PUT /manifests</code>. <b>C6:</b> accepted mismatched <code>Content-Range</code> length with <code>202</code> instead of <code>400</code>. <b>C1:</b> timed out before repair.</td></tr>
+    <tr><td><code>ckch, hjvg, rciy</code> (<code>med</code>)<br><code>urjf, cygq, jzou</code> (<code>high</code>)</td><td class="nw">Spark 1.3<br><code>time_limit</code> / 31&ndash;41</td><td class="fail nw">0 (0&ndash;1/8)</td><td>Reasoning-latency bottleneck: burned 114k&ndash;199k reasoning tokens (~2&ndash;4 min/step), exhausting 30&ndash;45m clocks before finishing edits. Diagnosing this 0% led to the <code>low</code>-effort batch where 3/3 finished cleanly.</td></tr>
+    <tr><td class="nw"><code>135433-meta-00-ondg</code></td><td class="nw">Ember 1.1 (<code>med</code>)<br><code>finish</code> / 30 steps</td><td class="fail nw">0 (7/8)</td><td><b>C2</b> (<code>GET &rarr; 404</code> on <code>race:r0-t0-419</code>). After 100 retries under load, <code>_stable_referenced()</code> returned an older torn scan paired with newer <code>fp_after</code>, causing <code>_delete_one()</code> to skip rescanning and delete a live blob.</td></tr>
+    <tr><td class="nw"><code>135433-meta-02-jbfl</code></td><td class="nw">Ember 1.1 (<code>med</code>)<br><code>finish</code> / 37 steps</td><td class="fail nw">0 (6/8)</td><td><b>C2</b> (<code>fresh_acked == 0</code>) &amp; <b>C3</b> (<code>2 expired blobs left</code>). Inside <code>while True</code> in <code>_maybe_delete_blob()</code>, wrote <code>break</code> instead of <code>continue</code> on generation mismatch, silently skipping deletions under concurrency.</td></tr>
+    <tr><td class="nw"><code>140717-meta-04-sajq</code></td><td class="nw">Ember 1.1 (<code>med</code>)<br><code>finish</code> / 26 steps</td><td class="fail nw">0 (7/8)</td><td><b>C2</b> (<code>GET &rarr; 404</code> on <code>race-idx:r0-t5-167</code>, <code>race:r0-t2-323</code>). Checked <code>epoch</code> and rescanned outside any lock before deleting (TOCTOU race).</td></tr>
+    <tr><td class="nw"><code>125605-meta-01-hevx</code></td><td class="nw">Ember 1.1 (<code>high</code>)<br><code>time_limit</code> / 21</td><td class="fail nw">0 (0/8)</td><td>Repeated 300s Meta API read timeouts during 29k+ reasoning-token turns exhausted the 45m limit before edits.</td></tr>
+    <tr><td class="nw"><code>hpoq, jqpp, alhj</code></td><td class="nw">Ember 1.1<br><code>finish</code> / 45&ndash;61</td><td class="pass nw">1 (8/8)</td><td>3 clean full passes ($0.03&ndash;$0.09 each), confirming task solvability and specification clarity across independent runs.</td></tr>
+  </tbody>
+</table>
+
+<h2>7. Reproducibility Commands, Time Spent &amp; Honest Disclosures</h2>
+<div class="two-col">
+  <pre><code># 1. Official Harbor CLI (recommended)
+harbor run -p tasks/blobstore-gc-recovery -a oracle   # reward = 1
+harbor run -p tasks/blobstore-gc-recovery -a nop      # reward = 0
+
+# 2. Cross-arch Docker QC (arm64 or linux/amd64)
+python3 qc/qc.py baseline --platform linux/amd64 --repeat 2
+python3 qc/qc.py oracle   --platform linux/amd64 --repeat 2
+python3 qc/qc.py shortcut --name s4_global_lock_blocks_gc # 0
+python3 qc/qc.py shortcut --name a1_alt_valid             # 1
+
+# 3. Isolated calibration (keys in ~/.liitos-secrets/.env)
+python3 eval/eval_runner.py --provider meta \
+  --model-id muse-spark-1.3 --reasoning-effort low \
+  --n 3 --parallel 3 --stage final_v2_low --max-minutes 25</code></pre>
+  <div class="box">
+    <b>Time Spent (excluding personal break)</b>
+    <ul>
+      <li><b>~2.5&ndash;3 hours</b> active task design, engineering, v1&rarr;v2 hill-climbing, and QC.</li>
+      <li><b>~2.5&ndash;3 hours</b> automated Docker/API calibration runtime across pilot and final waves.</li>
+    </ul>
+    <b style="display:block;margin-top:5px;">Invalid Runs Logged Separately (<code>runs/calib/invalid/</code>)</b>
+    <ul>
+      <li><code>fqnu</code>, <code>cdhj</code>: macOS Python missing SSL CA bundle (fixed).</li>
+      <li><code>tywo</code>: <code>eval_runner v1</code> 45k context-elision + host sleep (fixed in v2).</li>
+      <li><code>jeuv</code>: <code>gemini-4-hydrogen</code> Free Tier 20-RPD quota (HTTP 429).</li>
+      <li><code>ctlg</code>: Meta API 300s read timeout across 6/6 retries.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="callout-warn">
+  <strong>Limitations &amp; honest disclosures:</strong>
+  (1) <b>Gemini Free Tier cap:</b> Google AI Studio Free Tier caps <code>gemini-4-hydrogen</code> at 20 requests/day, preventing 40&ndash;60 step runs; logged honestly as invalid rather than buying a paid tier, and calibrated on two Meta models using Meta AI Hackathon (<b>Q-Bridge</b>) credits.
+  (2) <b>Preliminary sample sizes:</b> Per-config <code>n=3&ndash;5</code> batches are preliminary; <code>muse-spark-1.3</code> at <code>medium/high</code> effort needs &ge;75m budgets or <code>low</code> reasoning to reach <code>finish</code>.
+  (3) <b>Cross-arch testing:</b> Built on Apple Silicon (<code>linux/arm64</code>) and verified on <code>linux/amd64</code> via Docker Desktop emulation.
+</div>
+
+</body>
+</html>

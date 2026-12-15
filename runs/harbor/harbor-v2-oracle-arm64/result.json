@@ -1,0 +1,88 @@
+{
+    "schema_version": 1,
+    "id": "f6a43641-6c56-4fbd-a707-2123eb6424a8",
+    "started_at": "2026-12-15T12:46:08.792279",
+    "updated_at": "2026-12-15T12:47:09.887611",
+    "finished_at": "2026-12-15T12:47:09.887611",
+    "n_total_trials": 1,
+    "stats": {
+        "n_completed_trials": 1,
+        "n_errored_trials": 0,
+        "n_running_trials": 0,
+        "n_pending_trials": 0,
+        "n_cancelled_trials": 0,
+        "n_retries": 0,
+        "evals": {
+            "oracle__adhoc": {
+                "n_trials": 1,
+                "n_errors": 0,
+                "metrics": [
+                    {
+                        "c1_production_store_repaired": 1.0,
+                        "c2_multiprocess_online_gc_and_indexes": 1.0,
+                        "c3_nonblocking_throttled_gc": 1.0,
+                        "c4_dag_validation_and_cycle_safety": 1.0,
+                        "c5_crash_safe_serve_and_gc": 1.0,
+                        "c6_upload_integrity_and_content_range": 1.0,
+                        "c7_bounded_memory": 1.0,
+                        "c8_sessions_durability_and_compat": 1.0,
+                        "reward": 1.0
+                    }
+                ],
+                "pass_at_k": {},
+                "reward_stats": {
+                    "reward": {
+                        "1": [
+                            "blobstore-gc-recovery__ZgsJZtY"
+                        ]
+                    },
+                    "c1_production_store_repaired": {
+                        "1": [
+                            "blobstore-gc-recovery__ZgsJZtY"
+                        ]
+                    },
+                    "c2_multiprocess_online_gc_and_indexes": {
+                        "1": [
+                            "blobstore-gc-recovery__ZgsJZtY"
+                        ]
+                    },
+                    "c3_nonblocking_throttled_gc": {
+                        "1": [
+                            "blobstore-gc-recovery__ZgsJZtY"
+                        ]
+                    },
+                    "c4_dag_validation_and_cycle_safety": {
+                        "1": [
+                            "blobstore-gc-recovery__ZgsJZtY"
+                        ]
+                    },
+                    "c5_crash_safe_serve_and_gc": {
+                        "1": [
+                            "blobstore-gc-recovery__ZgsJZtY"
+                        ]
+                    },
+                    "c6_upload_integrity_and_content_range": {
+                        "1": [
+                            "blobstore-gc-recovery__ZgsJZtY"
+                        ]
+                    },
+                    "c7_bounded_memory": {
+                        "1": [
+                            "blobstore-gc-recovery__ZgsJZtY"
+                        ]
+                    },
+                    "c8_sessions_durability_and_compat": {
+                        "1": [
+                            "blobstore-gc-recovery__ZgsJZtY"
+                        ]
+                    }
+                },
+                "exception_stats": {}
+            }
+        },
+        "n_input_tokens": null,
+        "n_cache_tokens": null,
+        "n_output_tokens": null,
+        "cost_usd": null
+    }
+}

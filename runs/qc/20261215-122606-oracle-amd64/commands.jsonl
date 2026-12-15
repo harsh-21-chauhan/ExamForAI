@@ -1,0 +1,16 @@
+{"ts": "2026-12-15T12:26:06", "cmd": "docker rm -f qc-20261215-122606-oracle-amd64", "rc": 0, "sec": 0.02}
+{"ts": "2026-12-15T12:26:06", "cmd": "docker run -d --name qc-20261215-122606-oracle-amd64 --platform linux/amd64 --network none --cpus 2 --memory 2g --memory-swap 2g blobstore-gc-recovery-agent:amd64 sleep infinity", "rc": 0, "sec": 0.08}
+{"ts": "2026-12-15T12:26:06", "cmd": "docker exec qc-20261215-122606-oracle-amd64 bash -lc 'for p in /tests /solution /oracle /logs/verifier; do [ -e $p ] && echo \"PRESENT $p\" || echo \"absent $p\"; done; find / -xdev \\( -name '\"'\"'test_blobd.py'\"'\"' -o -name '\"'\"'solve.sh'\"'\"' -o -name '\"'\"'repair.py'\"'\"' -o -name '\"'\"'incident.json'\"'\"' -o -name '\"'\"'build_incident.py'\"'\"' -o -name '\"'\"'score.py'\"'\"' \\) -not -path '\"'\"'/proc/*'\"'\"' 2>/dev/null | sed '\"'\"'s/^/FOUND /'\"'\"'; echo scan-done'", "rc": 0, "sec": 0.13}
+{"ts": "2026-12-15T12:26:06", "cmd": "docker cp /Users/harshchauhan/Desktop/ExamForAI/tasks/blobstore-gc-recovery/solution qc-20261215-122606-oracle-amd64:/solution", "rc": 0, "sec": 0.03}
+{"ts": "2026-12-15T12:26:08", "cmd": "docker exec qc-20261215-122606-oracle-amd64 bash -lc 'bash /solution/solve.sh'", "rc": 0, "sec": 1.19}
+{"ts": "2026-12-15T12:26:08", "cmd": "docker cp qc-20261215-122606-oracle-amd64:/app/blobd /Users/harshchauhan/Desktop/ExamForAI/runs/qc/20261215-122606-oracle-amd64/artifacts/app/blobd", "rc": 0, "sec": 0.02}
+{"ts": "2026-12-15T12:26:08", "cmd": "docker cp qc-20261215-122606-oracle-amd64:/var/lib/blobd /Users/harshchauhan/Desktop/ExamForAI/runs/qc/20261215-122606-oracle-amd64/artifacts/var/lib/blobd", "rc": 0, "sec": 0.18}
+{"ts": "2026-12-15T12:26:08", "cmd": "docker rm -f qc-20261215-122606-oracle-amd64", "rc": 0, "sec": 0.2}
+{"ts": "2026-12-15T12:26:08", "cmd": "docker rm -f grade-qc-20261215-122606-oracle-amd64", "rc": 0, "sec": 0.02}
+{"ts": "2026-12-15T12:26:08", "cmd": "docker run -d --name grade-qc-20261215-122606-oracle-amd64 --platform linux/amd64 --network none --cpus 2 --memory 2g --memory-swap 2g blobstore-gc-recovery-verifier:amd64 sleep infinity", "rc": 0, "sec": 0.12}
+{"ts": "2026-12-15T12:26:08", "cmd": "docker cp /Users/harshchauhan/Desktop/ExamForAI/runs/qc/20261215-122606-oracle-amd64/artifacts/app/blobd grade-qc-20261215-122606-oracle-amd64:/app/blobd", "rc": 0, "sec": 0.03}
+{"ts": "2026-12-15T12:26:08", "cmd": "docker exec grade-qc-20261215-122606-oracle-amd64 bash -lc 'mkdir -p /var/lib'", "rc": 0, "sec": 0.11}
+{"ts": "2026-12-15T12:26:08", "cmd": "docker cp /Users/harshchauhan/Desktop/ExamForAI/runs/qc/20261215-122606-oracle-amd64/artifacts/var/lib/blobd grade-qc-20261215-122606-oracle-amd64:/var/lib/blobd", "rc": 0, "sec": 0.08}
+{"ts": "2026-12-15T12:27:03", "cmd": "docker exec grade-qc-20261215-122606-oracle-amd64 bash -lc 'bash /tests/test.sh'", "rc": 0, "sec": 55.0}
+{"ts": "2026-12-15T12:27:03", "cmd": "docker cp grade-qc-20261215-122606-oracle-amd64:/logs/verifier /Users/harshchauhan/Desktop/ExamForAI/runs/qc/20261215-122606-oracle-amd64/grade/verifier", "rc": 0, "sec": 0.03}
+{"ts": "2026-12-15T12:27:03", "cmd": "docker rm -f grade-qc-20261215-122606-oracle-amd64", "rc": 0, "sec": 0.05}

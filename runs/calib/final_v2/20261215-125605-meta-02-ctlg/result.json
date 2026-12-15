@@ -1,0 +1,28 @@
+{
+ "run_id": "20261215-125605-meta-02-ctlg",
+ "stage": "final_v2",
+ "provider": "meta",
+ "model": "muse-ember-1.1",
+ "base_url": "https://api.meta.ai/v1",
+ "platform": "linux/arm64",
+ "harness": "eval_runner.py v2",
+ "task_hash": "bce428c04bb3",
+ "max_steps": 150,
+ "max_minutes": 45,
+ "run_cap_usd": 1.0,
+ "temperature": null,
+ "reasoning_effort": null,
+ "started": "2026-12-15T12:56:05",
+ "status": "invalid",
+ "end_reason": "api_error: giving up after 6 attempts: TimeoutError('The read operation timed out')",
+ "steps": 19,
+ "agent_seconds": 4367.4,
+ "usd": 0.0623,
+ "tokens": {
+  "prompt": 772537,
+  "completion": 160511,
+  "cached": 705472
+ },
+ "reward": null,
+ "criteria": {}
+}

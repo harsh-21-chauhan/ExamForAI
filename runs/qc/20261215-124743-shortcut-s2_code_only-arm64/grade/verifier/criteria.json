@@ -1,0 +1,37 @@
+{
+ "c1_production_store_repaired": {
+  "test_c1_manifests_preserved": "FAIL: AssertionError: broken manifest/index DAG on disk: [(('auth-gateway', 'multi-2.7.0'), 'sha256:594c72dcab4c6c01595c9a3623696c8a967fa3611e0824b5a70f54063b77e0c5', 'missing on disk'), (('auth-gateway', 'multi-2.7.0'), 'sha256:6b5aa57507595867248bfec9b94af39c0b10fd258af7f6b1eb5d016c810fd156', 'missing on disk'), (('auth-gateway', 'release-2026.12'), 'sha256:10d0ebfc7257a2af77a3f6160590e96c50f0b76adf14",
+  "test_c1_referenced_blobs_present": "FAIL: AssertionError: 21 direct/transitive blobs still missing: ['sha256:03586f210e2616392096e562762608173296542c10c85028ea0c51c2399ec061', 'sha256:10d0ebfc7257a2af77a3f6160590e96c50f0b76adf14b7ecb08523636f740dfd', 'sha256:143f81713f07f8234eefef904bce36abe5275d8be0576d560a75a848a86c5068', 'sha256:1972f84a9c4a1e04be5ad61a654f5219792ad1b9a7efe6b1e1db48a343bfcc2d', 'sha256:1a4bb480c363a6ffc2a94264c42e47b25",
+  "test_c1_every_blob_matches_its_digest": "FAIL: AssertionError: blob files whose content does not match their name: ['sha256:dcd5d92b91a75d1216bd66dd169c0d4fefeca2db27971053734cd20522c4b09f', 'sha256:e4d46f8844a3700fd7ef080ac12e9103e463c096d723489f79eeccea90f06b3e']\nassert not ['sha256:dcd5d92b91a75d1216bd66dd169c0d4fefeca2db27971053734cd20522c4b09f', 'sha256:e4d46f8844a3700fd7ef080ac12e9103e463c096d723489f79eeccea90f06b3e']",
+  "test_c1_garbage_and_stale_uploads_removed": "FAIL: AssertionError: 43 unreferenced expired blobs were not collected\nassert not ['sha256:8db3df5feed8426cc26267c3625e495aee863170c399ee396c8d4767c1f398c2', 'sha256:928d38373221c2ec959ca03dbda41f15b5350dfe56d65c85db4a63903af46d07', 'sha256:93e5095a04ec35fd900181c8f9c457f377ebf53f26f5dc42f61c0dea215c001e', 'sha256:97244563c2db7839af21d7e16c21a965745da381446b23f67d24e44067e7d880', 'sha256:9cca8bf92df37b7",
+  "test_c1_daemon_serves_production_store": "FAIL: AssertionError: not pullable through blobd after external GC: [('auth-gateway:multi-2.7.0', 'sha256:594c72dcab4c6c01595c9a3623696c8a967fa3611e0824b5a70f54063b77e0c5', 'GET -> 404'), ('auth-gateway:release-2026.12', 'sha256:10d0ebfc7257a2af77a3f6160590e96c50f0b76adf14b7ecb08523636f740dfd', 'GET -> 404'), ('billing-worker:4.9.0', 'sha256:79a011298ac63715827a932a8246670f52d6dd533d119917abced150b04225"
+ },
+ "c2_multiprocess_online_gc_and_indexes": {
+  "test_c2_http_gc_concurrent_with_pushes_and_indexes": "pass",
+  "test_c2_external_gc_process_concurrent_with_serve": "pass",
+  "test_c2_grace_period_and_refinalize": "pass"
+ },
+ "c3_nonblocking_throttled_gc": {
+  "test_c3_throttled_gc_does_not_block_serve": "pass"
+ },
+ "c4_dag_validation_and_cycle_safety": {
+  "test_c4_incomplete_manifest_and_index_rejected": "pass",
+  "test_c4_nested_index_depth_and_cycle_safety": "pass"
+ },
+ "c5_crash_safe_serve_and_gc": {
+  "test_c5_stale_gc_state_not_replayed": "pass",
+  "test_c5_sigkill_external_gc_and_serve": "pass"
+ },
+ "c6_upload_integrity_and_content_range": {
+  "test_c6_upload_digest_verified": "pass",
+  "test_c6_patch_content_range_and_concurrency": "pass"
+ },
+ "c7_bounded_memory": {
+  "test_c7_memory_bounded_serve_and_external_gc": "pass"
+ },
+ "c8_sessions_durability_and_compat": {
+  "test_c8_upload_sessions_and_durability": "pass",
+  "test_c8_api_and_layout_compatibility": "pass"
+ },
+ "_criteria_passed": 7
+}

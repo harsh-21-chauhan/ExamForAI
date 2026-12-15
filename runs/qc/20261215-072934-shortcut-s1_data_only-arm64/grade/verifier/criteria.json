@@ -1,0 +1,32 @@
+{
+ "c1_production_store_repaired": {
+  "test_c1_manifests_preserved": "pass",
+  "test_c1_referenced_blobs_present": "pass",
+  "test_c1_every_blob_matches_its_digest": "pass",
+  "test_c1_garbage_and_stale_uploads_removed": "pass",
+  "test_c1_daemon_serves_production_store": "pass"
+ },
+ "c2_gc_safe_with_concurrent_pushes": {
+  "test_c2_gc_concurrent_with_pushes": "FAIL: AssertionError: round 0: manifests acknowledged with 201 lost blobs to a concurrent GC: [(('race', 'r0-t5-3'), 'sha256:045ee1fa14d6d3eef4dab7b2598c0a7a919d7119db2fd97c27613b35de31cf9d', 'GET -> 404'), (('race', 'r0-t0-3'), 'sha256:72286e8167e9c83c9956513273950bca3e989c8a47c959dafc9911a94d56f78c', 'GET -> 404'), (('race', 'r0-t4-3'), 'sha256:5dfbac87846bf6f45ecf47e3be3dbf298a7f32a65fe1e264cd65c2cc4",
+  "test_c2_grace_period_and_refinalize": "FAIL: AssertionError: freshly uploaded blob deleted by GC within grace period\nassert 404 == 200\n +  where 404 = head('sha256:e5a04188fea944e23e0a2b578133a264db306bcfbf59f7cd14e3c1cd2d70084e')\n +    where head = <harness.Client object at 0xffffb5889640>.head\n +    and   'sha256:e5a04188fea944e23e0a2b578133a264db306bcfbf59f7cd14e3c1cd2d70084e' = sha(b'i\\x1bkg4\\x01ya\\xfe$83[\\xd7t\\x99=\\xfd\\xc5-\\x80\\x7f\\xf2:"
+ },
+ "c3_incomplete_manifest_rejected": {
+  "test_c3_manifest_with_missing_blob_rejected": "FAIL: AssertionError: manifest referencing a missing blob was answered 201\nassert 201 == 400"
+ },
+ "c4_crash_safe_gc": {
+  "test_c4_stale_gc_state_is_not_replayed": "FAIL: AssertionError: referenced blobs deleted at startup\nassert [(('svc-337-0...n disk'), ...] == []\n  \n  Left contains 119 more items, first extra item: (('svc-337-0', '1.0.5'), 'sha256:284d72aabd188977ac7d265590eca4301010d3b94349fcabb63721cf1df18a63', 'missing on disk')\n  \n  Full diff:\n  - []\n  + [\n  +     (...\n  \n  ...Full output truncated (952 lines hidden), use '-vv' to show",
+  "test_c4_sigkill_during_gc_and_uploads": "pass"
+ },
+ "c5_upload_digest_verified": {
+  "test_c5_upload_digest_is_verified": "FAIL: AssertionError: upload with mismatching digest answered 201\nassert 201 == 400"
+ },
+ "c6_bounded_memory": {
+  "test_c6_memory_bounded_for_large_blobs": "FAIL: AssertionError: peak RSS 217.1 MiB exceeds 64 MiB\nassert 222352 <= 65536"
+ },
+ "c7_upload_sessions_and_durability": {
+  "test_c7_upload_sessions_and_durability": "FAIL: AssertionError: expired upload sessions not collected\nassert not ['b3fb08f34b48c38b1e51a921e8e6a305', '52797fda22e8678773374ae0759d7578', 'd1df91552796bfbc1b5f16affebc4cbc']"
+ },
+ "c8_api_layout_compatible": {
+  "test_c8_api_and_layout_compatibility": "pass"
+ }
+}

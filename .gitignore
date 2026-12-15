@@ -1,0 +1,22 @@
+# Assignment brief (confidential, not redistributed)
+ai-research-engineering-intern-*.pdf
+*.brief.pdf
+
+# Secrets: real keys live outside the repo in ~/.liitos-secrets/.env
+.env
+.env.*
+!.env.example
+
+# Standalone PDF report for the Jumbl upload portal (generated)
+report/*.pdf
+
+# Raw, unsanitised or bulky run outputs (sanitised summaries are committed)
+runs/**/artifacts/
+runs/**/junit.xml
+runs/budget.lock
+jobs/
+
+# Python / OS noise
+__pycache__/
+*.pyc
+.DS_Store

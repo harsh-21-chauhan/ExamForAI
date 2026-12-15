@@ -1,0 +1,37 @@
+{
+ "c1_production_store_repaired": {
+  "test_c1_manifests_preserved": "pass",
+  "test_c1_referenced_blobs_present": "pass",
+  "test_c1_every_blob_matches_its_digest": "pass",
+  "test_c1_garbage_and_stale_uploads_removed": "pass",
+  "test_c1_daemon_serves_production_store": "pass"
+ },
+ "c2_multiprocess_online_gc_and_indexes": {
+  "test_c2_http_gc_concurrent_with_pushes_and_indexes": "FAIL: AssertionError: round 0 (HTTP gc): 201-acked manifests/indexes lost blobs to concurrent GC: [(('race', 'r0-t2-19'), 'sha256:03969356ac8602a0c5585af5b2cf3b8b4b234754f21c9376cb5dbb3f70e5881e', 'GET -> 404'), (('race', 'r0-t4-19'), 'sha256:8331c76c254bdb7d604e953f08a914587df8a89171bec5c8a3da08b96b59ef2c', 'GET -> 404'), (('race-idx', 'r0-t5-7'), 'sha256:8b3be9f1ea015b4184798846af48e68e629baa0da194d4d",
+  "test_c2_external_gc_process_concurrent_with_serve": "FAIL: AssertionError: round 1 (external blobd gc): 201-acked manifests/indexes lost blobs to concurrent GC: [(('race-idx', 'r1-t5-2'), 'sha256:8829d9ac8ba460ce027a2fa741e5e137bdd6d7bfeaee0c8c6d86ab8038f944f4', 'GET -> 404'), (('race-idx', 'r1-t3-2'), 'sha256:2eb409d1ac8f71ac25556bb38acd60bd56f56ebd863debd41463e679d4704d31', 'GET -> 404'), (('race', 'r1-t0-8'), 'sha256:1a4f5a424bae343dea472cd746b2f9fecf7",
+  "test_c2_grace_period_and_refinalize": "pass"
+ },
+ "c3_nonblocking_throttled_gc": {
+  "test_c3_throttled_gc_does_not_block_serve": "pass"
+ },
+ "c4_dag_validation_and_cycle_safety": {
+  "test_c4_incomplete_manifest_and_index_rejected": "pass",
+  "test_c4_nested_index_depth_and_cycle_safety": "pass"
+ },
+ "c5_crash_safe_serve_and_gc": {
+  "test_c5_stale_gc_state_not_replayed": "pass",
+  "test_c5_sigkill_external_gc_and_serve": "pass"
+ },
+ "c6_upload_integrity_and_content_range": {
+  "test_c6_upload_digest_verified": "pass",
+  "test_c6_patch_content_range_and_concurrency": "pass"
+ },
+ "c7_bounded_memory": {
+  "test_c7_memory_bounded_serve_and_external_gc": "pass"
+ },
+ "c8_sessions_durability_and_compat": {
+  "test_c8_upload_sessions_and_durability": "pass",
+  "test_c8_api_and_layout_compatibility": "pass"
+ },
+ "_criteria_passed": 7
+}

@@ -1,0 +1,5 @@
+absent /tests
+absent /solution
+absent /oracle
+absent /logs/verifier
+scan-done

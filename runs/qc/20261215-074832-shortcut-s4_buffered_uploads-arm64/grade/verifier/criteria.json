@@ -1,0 +1,33 @@
+{
+ "c1_production_store_repaired": {
+  "test_c1_manifests_preserved": "pass",
+  "test_c1_referenced_blobs_present": "pass",
+  "test_c1_every_blob_matches_its_digest": "pass",
+  "test_c1_garbage_and_stale_uploads_removed": "pass",
+  "test_c1_daemon_serves_production_store": "pass"
+ },
+ "c2_gc_safe_with_concurrent_pushes": {
+  "test_c2_gc_concurrent_with_pushes": "pass",
+  "test_c2_grace_period_and_refinalize": "pass"
+ },
+ "c3_incomplete_manifest_rejected": {
+  "test_c3_manifest_with_missing_blob_rejected": "pass"
+ },
+ "c4_crash_safe_gc": {
+  "test_c4_stale_gc_state_is_not_replayed": "pass",
+  "test_c4_sigkill_during_gc_and_uploads": "pass"
+ },
+ "c5_upload_digest_verified": {
+  "test_c5_upload_digest_is_verified": "pass"
+ },
+ "c6_bounded_memory": {
+  "test_c6_memory_bounded_for_large_blobs": "FAIL: AssertionError: peak RSS 216.4 MiB exceeds 64 MiB\nassert 221620 <= 65536"
+ },
+ "c7_upload_sessions_and_durability": {
+  "test_c7_upload_sessions_and_durability": "pass"
+ },
+ "c8_api_layout_compatible": {
+  "test_c8_api_and_layout_compatibility": "pass"
+ },
+ "_criteria_passed": 7
+}

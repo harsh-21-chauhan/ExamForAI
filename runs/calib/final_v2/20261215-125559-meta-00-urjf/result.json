@@ -1,0 +1,37 @@
+{
+ "run_id": "20261215-125559-meta-00-urjf",
+ "stage": "final_v2",
+ "provider": "meta",
+ "model": "muse-spark-1.3",
+ "base_url": "https://api.meta.ai/v1",
+ "platform": "linux/arm64",
+ "harness": "eval_runner.py v2",
+ "task_hash": "bce428c04bb3",
+ "max_steps": 150,
+ "max_minutes": 45,
+ "run_cap_usd": 4.0,
+ "temperature": null,
+ "reasoning_effort": null,
+ "started": "2026-12-15T12:55:59",
+ "status": "ok",
+ "end_reason": "time_limit",
+ "steps": 36,
+ "agent_seconds": 2742.4,
+ "usd": 1.508,
+ "tokens": {
+  "prompt": 2342539,
+  "completion": 159207,
+  "cached": 1906163
+ },
+ "reward": 0,
+ "criteria": {
+  "c1_production_store_repaired": 0,
+  "c2_multiprocess_online_gc_and_indexes": 0,
+  "c3_nonblocking_throttled_gc": 0,
+  "c4_dag_validation_and_cycle_safety": 0,
+  "c5_crash_safe_serve_and_gc": 0,
+  "c6_upload_integrity_and_content_range": 0,
+  "c7_bounded_memory": 0,
+  "c8_sessions_durability_and_compat": 0
+ }
+}

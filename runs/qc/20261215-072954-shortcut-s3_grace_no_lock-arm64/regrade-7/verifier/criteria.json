@@ -1,0 +1,32 @@
+{
+ "c1_production_store_repaired": {
+  "test_c1_manifests_preserved": "pass",
+  "test_c1_referenced_blobs_present": "pass",
+  "test_c1_every_blob_matches_its_digest": "pass",
+  "test_c1_garbage_and_stale_uploads_removed": "pass",
+  "test_c1_daemon_serves_production_store": "pass"
+ },
+ "c2_gc_safe_with_concurrent_pushes": {
+  "test_c2_gc_concurrent_with_pushes": "FAIL: AssertionError: round 0: manifests acknowledged with 201 lost blobs to a concurrent GC: [(('race', 'r0-t0-3'), 'sha256:0e0a81a7dc6872ff173d8eaf5789e06a74a7bb41414647afcb837416fc2daa23', 'GET -> 404'), (('race', 'r0-t5-3'), 'sha256:f0af7e0e448aa466edb21264e7e7ed89ee1427e84cd0eee63ca041d6585f289e', 'GET -> 404'), (('race', 'r0-t2-3'), 'sha256:ee06ea00e48fe825e92c756d93113b24f8c79d1d5035ff8d170f24b50",
+  "test_c2_grace_period_and_refinalize": "pass"
+ },
+ "c3_incomplete_manifest_rejected": {
+  "test_c3_manifest_with_missing_blob_rejected": "pass"
+ },
+ "c4_crash_safe_gc": {
+  "test_c4_stale_gc_state_is_not_replayed": "pass",
+  "test_c4_sigkill_during_gc_and_uploads": "pass"
+ },
+ "c5_upload_digest_verified": {
+  "test_c5_upload_digest_is_verified": "pass"
+ },
+ "c6_bounded_memory": {
+  "test_c6_memory_bounded_for_large_blobs": "pass"
+ },
+ "c7_upload_sessions_and_durability": {
+  "test_c7_upload_sessions_and_durability": "pass"
+ },
+ "c8_api_layout_compatible": {
+  "test_c8_api_and_layout_compatibility": "pass"
+ }
+}

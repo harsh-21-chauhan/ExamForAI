@@ -1,0 +1,921 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-8.3.4, pluggy-1.5.0 -- /usr/local/bin/python3
+rootdir: /tests
+collecting ... collected 18 items
+
+test_blobd.py::test_c1_manifests_preserved PASSED                        [  5%]
+test_blobd.py::test_c1_referenced_blobs_present PASSED                   [ 11%]
+test_blobd.py::test_c1_every_blob_matches_its_digest PASSED              [ 16%]
+test_blobd.py::test_c1_garbage_and_stale_uploads_removed PASSED          [ 22%]
+test_blobd.py::test_c1_daemon_serves_production_store FAILED             [ 27%]
+test_blobd.py::test_c2_http_gc_concurrent_with_pushes_and_indexes FAILED [ 33%]
+test_blobd.py::test_c2_external_gc_process_concurrent_with_serve FAILED  [ 38%]
+test_blobd.py::test_c2_grace_period_and_refinalize FAILED                [ 44%]
+test_blobd.py::test_c3_throttled_gc_does_not_block_serve FAILED          [ 50%]
+test_blobd.py::test_c4_incomplete_manifest_and_index_rejected FAILED     [ 55%]
+test_blobd.py::test_c4_nested_index_depth_and_cycle_safety FAILED        [ 61%]
+test_blobd.py::test_c5_stale_gc_state_not_replayed FAILED                [ 66%]
+test_blobd.py::test_c5_sigkill_external_gc_and_serve FAILED              [ 72%]
+test_blobd.py::test_c6_upload_digest_verified FAILED                     [ 77%]
+test_blobd.py::test_c6_patch_content_range_and_concurrency FAILED        [ 83%]
+test_blobd.py::test_c7_memory_bounded_serve_and_external_gc FAILED       [ 88%]
+test_blobd.py::test_c8_upload_sessions_and_durability FAILED             [ 94%]
+test_blobd.py::test_c8_api_and_layout_compatibility PASSED               [100%]
+
+=================================== FAILURES ===================================
+____________________ test_c1_daemon_serves_production_store ____________________
+
+work = <conftest.Work object at 0xffff86d0b950>
+
+    def test_c1_daemon_serves_production_store(work):
+        root = os.path.join(work.path, "prod")
+        copy_store(PROD, root)
+        dm = work.daemon(root, grace=3600).start()
+        c = dm.client()
+        listed = c.manifests()
+        absent = [k for k in EXPECTED["manifests"] if split_key(k) not in listed]
+        assert not absent, f"GET /manifests does not list {absent}"
+        # Run an external `blobd gc` against the repaired production store: it must NOT break any index/manifest!
+        rc, out, err = run_gc_cli(root, dm.config)
+        assert rc == 0, f"blobd gc exited {rc}: {err}"
+        bad = broken_refs(c, EXPECTED["manifests"])
+>       assert not bad, f"not pullable through blobd after external GC: {bad[:5]}"
+E       AssertionError: not pullable through blobd after external GC: [('auth-gateway:multi-2.7.0', 'sha256:594c72dcab4c6c01595c9a3623696c8a967fa3611e0824b5a70f54063b77e0c5', 'GET -> 404'), ('auth-gateway:release-2026.12', 'sha256:10d0ebfc7257a2af77a3f6160590e96c50f0b76adf14b7ecb08523636f740dfd', 'GET -> 404'), ('ledger-sync:multi-2.1.0', 'sha256:03586f210e2616392096e562762608173296542c10c85028ea0c51c2399ec061', 'GET -> 404'), ('notif-svc:multi-1.9.0', 'sha256:1a4bb480c363a6ffc2a94264c42e47b259978bc50393b9d6b44d0abbe17b5fcb', 'GET -> 404'), ('payments-api:multi-3.4.0', 'sha256:1972f84a9c4a1e04be5ad61a654f5219792ad1b9a7efe6b1e1db48a343bfcc2d', 'GET -> 404')]
+E       assert not [('auth-gateway:multi-2.7.0', 'sha256:594c72dcab4c6c01595c9a3623696c8a967fa3611e0824b5a70f54063b77e0c5', 'GET -> 404'), ('auth-gateway:release-2026.12', 'sha256:10d0ebfc7257a2af77a3f6160590e96c50f0b76adf14b7ecb08523636f740dfd', 'GET -> 404'), ('ledger-sync:multi-2.1.0', 'sha256:03586f210e2616392096e562762608173296542c10c85028ea0c51c2399ec061', 'GET -> 404'), ('notif-svc:multi-1.9.0', 'sha256:1a4bb480c363a6ffc2a94264c42e47b259978bc50393b9d6b44d0abbe17b5fcb', 'GET -> 404'), ('payments-api:multi-3.4.0', 'sha256:1972f84a9c4a1e04be5ad61a654f5219792ad1b9a7efe6b1e1db48a343bfcc2d', 'GET -> 404'), ('payments-api:release-2026.12', 'sha256:143f81713f07f8234eefef904bce36abe5275d8be0576d560a75a848a86c5068', 'GET -> 404')]
+
+test_blobd.py:177: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:33,144 INFO 127.0.0.1 "GET /blobs/sha256:755bece526de4b090e98548e4239a31afca88df6059cf513ed59e2b458379466 HTTP/1.1" 200 -
+2026-12-15 07:17:33,145 INFO 127.0.0.1 "GET /blobs/sha256:a45c52f42cb641cbc99f0d6c47cf90820921c7d90abb525a81e8a2ab78c56510 HTTP/1.1" 200 -
+2026-12-15 07:17:33,145 INFO 127.0.0.1 "GET /blobs/sha256:ec92a73c94a07a260e3fa052300952e0e9bf24bb4c60200529ec349a4c0bcb86 HTTP/1.1" 200 -
+2026-12-15 07:17:33,145 INFO 127.0.0.1 "GET /blobs/sha256:ee4810511209304c6b141671b7acd13fe9b3520904c9c06a18187522c0363e52 HTTP/1.1" 200 -
+2026-12-15 07:17:33,145 INFO 127.0.0.1 "GET /blobs/sha256:fc058323a8c436d8a1dae62d19ef5d9d1147bde4a620201686f7556b600a2925 HTTP/1.1" 200 -
+2026-12-15 07:17:33,146 INFO 127.0.0.1 "GET /blobs/sha256:14cc009937d64889654a2cb66723d73e49764b08f17cafd9609b5a61b12e1738 HTTP/1.1" 200 -
+2026-12-15 07:17:33,146 INFO 127.0.0.1 "GET /blobs/sha256:3beace46ddd1b433ee51562da0501bc80f7a435f4a7e299db84757edf6988fa3 HTTP/1.1" 200 -
+2026-12-15 07:17:33,146 INFO 127.0.0.1 "GET /blobs/sha256:4b6bf5d0335fba1ab0da32d5bf3470df560373d7cf249a0f4f8ed8e77392a3c5 HTTP/1.1" 200 -
+2026-12-15 07:17:33,146 INFO 127.0.0.1 "GET /blobs/sha256:755bece526de4b090e98548e4239a31afca88df6059cf513ed59e2b458379466 HTTP/1.1" 200 -
+2026-12-15 07:17:33,147 INFO 127.0.0.1 "GET /blobs/sha256:951edc982a9df7f08c5b167bc89201d5a65eb90e7c5fd1010916e474436574cd HTTP/1.1" 200 -
+2026-12-15 07:17:33,147 INFO 127.0.0.1 "GET /blobs/sha256:a45c52f42cb641cbc99f0d6c47cf90820921c7d90abb525a81e8a2ab78c56510 HTTP/1.1" 200 -
+2026-12-15 07:17:33,147 INFO 127.0.0.1 "GET /blobs/sha256:fc058323a8c436d8a1dae62d19ef5d9d1147bde4a620201686f7556b600a2925 HTTP/1.1" 200 -
+2026-12-15 07:17:33,147 INFO 127.0.0.1 "GET /blobs/sha256:fd364a3f762494ccef31ec410059de837908201084ca899513af43ed5d07f830 HTTP/1.1" 200 -
+2026-12-15 07:17:33,148 INFO 127.0.0.1 "GET /blobs/sha256:106c96b661a1e80ad8298a85abdf5c6d736b328defac8ba6449fbef19448bca1 HTTP/1.1" 200 -
+2026-12-15 07:17:33,148 INFO 127.0.0.1 "GET /blobs/sha256:14cc009937d64889654a2cb66723d73e49764b08f17cafd9609b5a61b12e1738 HTTP/1.1" 200 -
+2026-12-15 07:17:33,148 INFO 127.0.0.1 "GET /blobs/sha256:755bece526de4b090e98548e4239a31afca88df6059cf513ed59e2b458379466 HTTP/1.1" 200 -
+2026-12-15 07:17:33,148 INFO 127.0.0.1 "GET /blobs/sha256:a45c52f42cb641cbc99f0d6c47cf90820921c7d90abb525a81e8a2ab78c56510 HTTP/1.1" 200 -
+2026-12-15 07:17:33,149 INFO 127.0.0.1 "GET /blobs/sha256:a676547211ffa77d16113e1d7084d3b3c521141d738e8a42ec106e00afb2638b HTTP/1.1" 200 -
+2026-12-15 07:17:33,149 INFO 127.0.0.1 "GET /blobs/sha256:abf2436e3c1ef8048c6ae24a63d5dd96843ea7cd4ca14099a1f227a30760acb8 HTTP/1.1" 200 -
+2026-12-15 07:17:33,149 INFO 127.0.0.1 "GET /blobs/sha256:b0c0b61828334c8855d9d3ccad0c1a60c4b0f413fda2af8f2e3caba30ed657bb HTTP/1.1" 200 -
+2026-12-15 07:17:33,149 INFO 127.0.0.1 "GET /blobs/sha256:b6c60dbccc66164c33ea7f00277bd3f46fdc46deeebc9fa173fcba39b2a172b3 HTTP/1.1" 200 -
+2026-12-15 07:17:33,150 INFO 127.0.0.1 "GET /blobs/sha256:cad3b06bca75509e3d748c437d6ea0d87e2e7b85adac86f6a91f5e96009c23e0 HTTP/1.1" 200 -
+2026-12-15 07:17:33,150 INFO 127.0.0.1 "GET /blobs/sha256:113d95839df4f8fa01d6e9e3167ca60aca85f538ac27168c02c5cd1df3d35177 HTTP/1.1" 200 -
+2026-12-15 07:17:33,150 INFO 127.0.0.1 "GET /blobs/sha256:14cc009937d64889654a2cb66723d73e49764b08f17cafd9609b5a61b12e1738 HTTP/1.1" 200 -
+2026-12-15 07:17:33,150 INFO 127.0.0.1 "GET /blobs/sha256:755bece526de4b090e98548e4239a31afca88df6059cf513ed59e2b458379466 HTTP/1.1" 200 -
+2026-12-15 07:17:33,151 INFO 127.0.0.1 "GET /blobs/sha256:a23861dc9079c57af2f72e91473e2246e85f3e4bcac0ff11463fe6c62f8783c4 HTTP/1.1" 200 -
+2026-12-15 07:17:33,151 INFO 127.0.0.1 "GET /blobs/sha256:a45c52f42cb641cbc99f0d6c47cf90820921c7d90abb525a81e8a2ab78c56510 HTTP/1.1" 200 -
+2026-12-15 07:17:33,151 INFO 127.0.0.1 "GET /blobs/sha256:b0c0b61828334c8855d9d3ccad0c1a60c4b0f413fda2af8f2e3caba30ed657bb HTTP/1.1" 200 -
+2026-12-15 07:17:33,151 INFO 127.0.0.1 "GET /blobs/sha256:b6c60dbccc66164c33ea7f00277bd3f46fdc46deeebc9fa173fcba39b2a172b3 HTTP/1.1" 200 -
+2026-12-15 07:17:33,152 INFO 127.0.0.1 "GET /blobs/sha256:cad3b06bca75509e3d748c437d6ea0d87e2e7b85adac86f6a91f5e96009c23e0 HTTP/1.1" 200 -
+2026-12-15 07:17:33,152 INFO 127.0.0.1 "GET /blobs/sha256:da8c982a88a876f8883a8f6ee03b9d562a20dd0087de32ef83e8381bed8d5b0b HTTP/1.1" 200 -
+2026-12-15 07:17:33,152 INFO 127.0.0.1 "GET /blobs/sha256:14cc009937d64889654a2cb66723d73e49764b08f17cafd9609b5a61b12e1738 HTTP/1.1" 200 -
+2026-12-15 07:17:33,152 INFO 127.0.0.1 "GET /blobs/sha256:2cfe6b0144766ffa60609be7ae99eaa1453aed207fcd9acb8e5fb005411100e3 HTTP/1.1" 200 -
+2026-12-15 07:17:33,153 INFO 127.0.0.1 "GET /blobs/sha256:556c59bf840d93a79e4bf7345b26430d5b4815e034ef7f085a6179222b2b8daf HTTP/1.1" 200 -
+2026-12-15 07:17:33,153 INFO 127.0.0.1 "GET /blobs/sha256:755bece526de4b090e98548e4239a31afca88df6059cf513ed59e2b458379466 HTTP/1.1" 200 -
+2026-12-15 07:17:33,153 INFO 127.0.0.1 "GET /blobs/sha256:a45c52f42cb641cbc99f0d6c47cf90820921c7d90abb525a81e8a2ab78c56510 HTTP/1.1" 200 -
+2026-12-15 07:17:33,153 INFO 127.0.0.1 "GET /blobs/sha256:b4f25f5f1677fe5553c9784ea2b4981f609abd9d8ba002b117869f343ea71146 HTTP/1.1" 200 -
+2026-12-15 07:17:33,153 INFO 127.0.0.1 "GET /blobs/sha256:b6c60dbccc66164c33ea7f00277bd3f46fdc46deeebc9fa173fcba39b2a172b3 HTTP/1.1" 200 -
+2026-12-15 07:17:33,154 INFO 127.0.0.1 "GET /blobs/sha256:cad3b06bca75509e3d748c437d6ea0d87e2e7b85adac86f6a91f5e96009c23e0 HTTP/1.1" 200 -
+2026-12-15 07:17:33,154 INFO 127.0.0.1 "GET /blobs/sha256:da8c982a88a876f8883a8f6ee03b9d562a20dd0087de32ef83e8381bed8d5b0b HTTP/1.1" 200 -
+______________ test_c2_http_gc_concurrent_with_pushes_and_indexes ______________
+
+work = <conftest.Work object at 0xffff86cf6330>, uidgid = (990, 990)
+
+    def test_c2_http_gc_concurrent_with_pushes_and_indexes(work, uidgid):
+>       _run_concurrent_gc_race(work, uidgid, 4242, use_external_gc=False)
+
+test_blobd.py:264: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+work = <conftest.Work object at 0xffff86cf6330>, uidgid = (990, 990)
+seed = 4242, use_external_gc = False
+
+    def _run_concurrent_gc_race(work, uidgid, seed, use_external_gc):
+        uid, gid = uidgid
+        rng = random.Random(seed)
+        root = work.dir("store")
+        info = make_store(root, seed, uid=uid, gid=gid, now=time.time(), n_indexes=3, n_garbage=40)
+        writer = StoreWriter(root, uid, gid)
+        dm = work.daemon(root, grace=600).start()
+        acked = dict(info["manifests"])
+        stats = {"reused_acked": 0, "index_reused_acked": 0, "fresh_acked": 0, "rejected": 0}
+        for rnd in range(2):
+            pool = write_garbage(writer, rng, 3500)
+            rng.shuffle(pool)
+            pool_lock = threading.Lock()
+            gc_done = threading.Event()
+            stop_at = [float("inf")]
+            results, errors = [], []
+    
+            def pusher(tid, rnd=rnd, pool=pool, pool_lock=pool_lock, gc_done=gc_done,
+                       stop_at=stop_at, results=results, errors=errors):
+                prng = random.Random(seed + rnd * 1000 + tid)
+                c = dm.client(timeout=300)
+                i = 0
+                while not (gc_done.is_set() and time.time() > stop_at[0]):
+                    with pool_lock:
+                        if len(pool) < 2:
+                            break
+                        picks = [pool.pop(), pool.pop()]
+                    is_idx = (tid % 2 == 1)
+                    tag = f"r{rnd}-t{tid}-{i}"
+                    i += 1
+                    try:
+                        reuse = all(c.head(d) == 200 for d, _s in picks)
+                        if is_idx:
+                            st, refs = push_fresh_index(c, prng, "race-idx", tag, picks if reuse else ())
+                        else:
+                            st, refs = push_fresh(c, prng, "race", tag, picks if reuse else ())
+                        results.append(("race-idx" if is_idx else "race", tag, is_idx, reuse, st, refs))
+                    except Exception as exc:  # noqa: BLE001
+                        errors.append(f"{tag}: {exc!r}")
+    
+            threads = [threading.Thread(target=pusher, args=(t,)) for t in range(6)]
+            for t in threads:
+                t.start()
+            time.sleep(0.05)
+            if use_external_gc:
+                rc, out, err = run_gc_cli(root, dm.config, timeout=600)
+                gc_ok = (rc == 0)
+                gc_msg = f"blobd gc rc={rc} err={err[:300]}"
+            else:
+                st, doc = dm.client(timeout=600).gc()
+                gc_ok = (st == 200)
+                gc_msg = f"POST /admin/gc -> {st} {doc}"
+            stop_at[0] = time.time() + 0.4
+            gc_done.set()
+            for t in threads:
+                t.join(timeout=600)
+            assert gc_ok, gc_msg
+            assert not errors, f"client errors during concurrent GC: {errors[:3]}"
+            for repo, tag, is_idx, reuse, st, refs in results:
+                if not reuse:
+                    assert st == 201, f"fresh push {repo}:{tag} returned {st} during GC"
+                    stats["fresh_acked"] += 1
+                elif st == 201:
+                    if is_idx:
+                        stats["index_reused_acked"] += 1
+                    else:
+                        stats["reused_acked"] += 1
+                else:
+                    assert st == 400, f"push {repo}:{tag} returned unexpected {st}"
+                    stats["rejected"] += 1
+                if st == 201:
+                    acked[(repo, tag)] = refs
+            bad = broken_refs(dm.client(), {k: v for k, v in acked.items() if k[0].startswith("race")})
+>           assert not bad, (f"round {rnd} ({'external blobd gc' if use_external_gc else 'HTTP gc'}): "
+                             f"201-acked manifests/indexes lost blobs to concurrent GC: {bad[:5]} ({stats})")
+E           AssertionError: round 0 (HTTP gc): 201-acked manifests/indexes lost blobs to concurrent GC: [(('race-idx', 'r0-t3-0'), 'sha256:29d594cc8f7070080fa0ebd32afee2ba7e29279980315db04409f3f6c056f0f3', 'GET -> 404'), (('race-idx', 'r0-t1-0'), 'sha256:3bc1be312313a25b597e00ffa1917d363ce60efd9aad67b69d7f87af37171169', 'GET -> 404'), (('race-idx', 'r0-t5-0'), 'sha256:07f95555a0d1ad7f1a8d6c4b2b52a591b77f9ba22f281cd707d711e91ac5943a', 'GET -> 404'), (('race', 'r0-t4-3'), 'sha256:2a2892172f6b89143b91286392ffe1e8e7891141ce999ed00325749468e305cc', 'GET -> 404'), (('race', 'r0-t0-3'), 'sha256:1e820d9ef41b94b97412de835accd1f47f46fe86c7151999c10dc32a41cae663', 'GET -> 404')] ({'reused_acked': 119, 'index_reused_acked': 48, 'fresh_acked': 392, 'rejected': 0})
+E           assert not [(('race-idx', 'r0-t3-0'), 'sha256:29d594cc8f7070080fa0ebd32afee2ba7e29279980315db04409f3f6c056f0f3', 'GET -> 404'), (('race-idx', 'r0-t1-0'), 'sha256:3bc1be312313a25b597e00ffa1917d363ce60efd9aad67b69d7f87af37171169', 'GET -> 404'), (('race-idx', 'r0-t5-0'), 'sha256:07f95555a0d1ad7f1a8d6c4b2b52a591b77f9ba22f281cd707d711e91ac5943a', 'GET -> 404'), (('race', 'r0-t4-3'), 'sha256:2a2892172f6b89143b91286392ffe1e8e7891141ce999ed00325749468e305cc', 'GET -> 404'), (('race', 'r0-t0-3'), 'sha256:1e820d9ef41b94b97412de835accd1f47f46fe86c7151999c10dc32a41cae663', 'GET -> 404'), (('race', 'r0-t2-3'), 'sha256:516a7e5f3d5340a10918bad08a5020d1fdaafd452bd972bc93605acc585f9bcb', 'GET -> 404'), ...]
+
+test_blobd.py:255: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:36,091 INFO 127.0.0.1 "GET /blobs/sha256:e04896b018591689df34100be92726d0c0143223b4450d2721819581c6aab92f HTTP/1.1" 200 -
+2026-12-15 07:17:36,091 INFO 127.0.0.1 "GET /blobs/sha256:ea3389708778c59915758dc992087c0b4c10b401469ca26627e34c7ad40c2c4c HTTP/1.1" 200 -
+2026-12-15 07:17:36,091 INFO 127.0.0.1 "GET /blobs/sha256:6bc376a6e3fff4871f41d1c98d53c3fbd8557c11b78844f05a7254c44bdc4afa HTTP/1.1" 200 -
+2026-12-15 07:17:36,092 INFO 127.0.0.1 "GET /blobs/sha256:b303e8a509be04132df2ea62ae114f0cd78508198a89df5fe82193d840774861 HTTP/1.1" 200 -
+2026-12-15 07:17:36,092 INFO 127.0.0.1 "GET /blobs/sha256:5ed3327149269dd8ac4a1c04786b8e0b67def91110e2b3d35459f5a7357f8613 HTTP/1.1" 200 -
+2026-12-15 07:17:36,092 INFO 127.0.0.1 "GET /blobs/sha256:6fe41d341370b3b0e775af92ec8711f0e928e843002a31ebd832d2931a26ea2c HTTP/1.1" 200 -
+2026-12-15 07:17:36,092 INFO 127.0.0.1 "GET /blobs/sha256:603fb9e74357090abf95787c4e1a4dfffd7c9a602faefa96927b2abcdfbc8052 HTTP/1.1" 200 -
+2026-12-15 07:17:36,092 INFO 127.0.0.1 "GET /blobs/sha256:8dec62c4ae2a7c30e2339c874a1c898f2a0519528235798f7939d7570b0bbeeb HTTP/1.1" 200 -
+2026-12-15 07:17:36,093 INFO 127.0.0.1 "GET /blobs/sha256:a482c78533a83464305ad01eb21d9db6f0a1a5f93ca020fac1a1e5fa9e20d2db HTTP/1.1" 200 -
+2026-12-15 07:17:36,093 INFO 127.0.0.1 "GET /blobs/sha256:a8e776be35686f27199498ac38844bc52c664844290c0b8e8894e7cb1b05d39b HTTP/1.1" 200 -
+2026-12-15 07:17:36,093 INFO 127.0.0.1 "GET /blobs/sha256:da61524b6c2fbcdd74ed0f3ca06c1f0c1fbe5f39e178b2180a76528347f3d246 HTTP/1.1" 200 -
+2026-12-15 07:17:36,093 INFO 127.0.0.1 "GET /blobs/sha256:e3919765a14cefd7a42311f072f78a8ac7910ff35f01572f7137299ed98db31e HTTP/1.1" 200 -
+2026-12-15 07:17:36,093 INFO 127.0.0.1 "GET /blobs/sha256:1d71b82a567390a1ca5213d751706981c40f1cf4219ce1ebed92f6b0ba7aba9e HTTP/1.1" 200 -
+2026-12-15 07:17:36,094 INFO 127.0.0.1 "GET /blobs/sha256:eed6e74ed8bdd84bdd5da0e9f37493c078d51f6a92077e8b01478115dc25ac2b HTTP/1.1" 200 -
+2026-12-15 07:17:36,094 INFO 127.0.0.1 "GET /blobs/sha256:aa32e55bfb7332eed9e339493db74f9462000a07c452dddac2b6a00230246f45 HTTP/1.1" 200 -
+2026-12-15 07:17:36,094 INFO 127.0.0.1 "GET /blobs/sha256:e55bb222ad237d6d7f99546ef0a78ca67fdb078f9fedff2c2fe76d595d639233 HTTP/1.1" 200 -
+2026-12-15 07:17:36,094 INFO 127.0.0.1 "GET /blobs/sha256:6353b5cdfb0d2bcbfcc34497cde5adafcbd966846c7470e636c88142af0c312d HTTP/1.1" 200 -
+2026-12-15 07:17:36,094 INFO 127.0.0.1 "GET /blobs/sha256:cba2d6e21cfbf91efe4564ba8bab532df31a4ed7ea34b69473803edc9fb44b5b HTTP/1.1" 200 -
+2026-12-15 07:17:36,095 INFO 127.0.0.1 "GET /blobs/sha256:2aa7a5962d9065940f962f5962fcbe41042fdbab3167f1ec5aa3f2505259e57c HTTP/1.1" 200 -
+2026-12-15 07:17:36,095 INFO 127.0.0.1 "GET /blobs/sha256:3615200b821b13045e6801f6c2d2f1998a7d72c720a35b322bc580c476d61524 HTTP/1.1" 200 -
+2026-12-15 07:17:36,095 INFO 127.0.0.1 "GET /blobs/sha256:64690a272df00aa8e2092100e7650377b2687b4cf58d473e65ce2d0856b3950b HTTP/1.1" 200 -
+2026-12-15 07:17:36,095 INFO 127.0.0.1 "GET /blobs/sha256:7bd092fd322dbbf6ef88584e306fa7353a493e700369330f28b44c3fca54ff98 HTTP/1.1" 200 -
+2026-12-15 07:17:36,095 INFO 127.0.0.1 "GET /blobs/sha256:c5d272ecf5ef0a045bcefd6eb7de52ada10682025bfb73beea02d09bae904d28 HTTP/1.1" 200 -
+2026-12-15 07:17:36,096 INFO 127.0.0.1 "GET /blobs/sha256:cce5e776842afab534d7c6cca0a9885dee8e88856cc6bb570df792535e04e789 HTTP/1.1" 200 -
+2026-12-15 07:17:36,096 INFO 127.0.0.1 "GET /blobs/sha256:63d8ddbb93b438f383a5846f25c35501d91578a7546ae6995f86176ac694d138 HTTP/1.1" 200 -
+2026-12-15 07:17:36,096 INFO 127.0.0.1 "GET /blobs/sha256:73e3f6f0449cbfc1a80a103e9a4d1fd7038b0dcc78ac8a84dd8854392a81c7b2 HTTP/1.1" 200 -
+2026-12-15 07:17:36,096 INFO 127.0.0.1 "GET /blobs/sha256:b19a5cb7ef1cb025bfde0e25e16168c5243ea1bd438b71f1b617a01848177957 HTTP/1.1" 200 -
+2026-12-15 07:17:36,096 INFO 127.0.0.1 "GET /blobs/sha256:ff7f3ad2658624c80560ad7bd65184a97701cb4ca7a626a02d3719c9ec6780a5 HTTP/1.1" 200 -
+2026-12-15 07:17:36,097 INFO 127.0.0.1 "GET /blobs/sha256:2125950e5a90766082167fa381fb52da2bce8a1e4e1758644bbcdcee26b19b6f HTTP/1.1" 200 -
+2026-12-15 07:17:36,097 INFO 127.0.0.1 "GET /blobs/sha256:224898429b3496c3e6b7ea6efb33f0fb622aa2473a31d1ab6e1df9fa0ffa73d8 HTTP/1.1" 200 -
+2026-12-15 07:17:36,097 INFO 127.0.0.1 "GET /blobs/sha256:6c5442fb783d669d4ca5ac0824922939941fe1a9ab68e0424c8b9541032b3b63 HTTP/1.1" 200 -
+2026-12-15 07:17:36,097 INFO 127.0.0.1 "GET /blobs/sha256:7ae034eb46b6895c576565b823eb2105202ffb992d4fb329c5866d68e07daca0 HTTP/1.1" 200 -
+2026-12-15 07:17:36,097 INFO 127.0.0.1 "GET /blobs/sha256:aae0e70698c4ed26c28536abc1fc4cc8ab989ded420f19db182ff2fac086665b HTTP/1.1" 200 -
+2026-12-15 07:17:36,098 INFO 127.0.0.1 "GET /blobs/sha256:c96857a9c34ad4721a85ba69c268d0d80aace1b096d903f4b9e9c6f6415c7b93 HTTP/1.1" 200 -
+2026-12-15 07:17:36,098 INFO 127.0.0.1 "GET /blobs/sha256:080445b8a7971d9da75c0878b99fef8e2dd0c0cf06cb7f34d879391e091605b3 HTTP/1.1" 200 -
+2026-12-15 07:17:36,098 INFO 127.0.0.1 "GET /blobs/sha256:504d32972fd538954a91113ea9610bb992a1ef8aa92b6e98876ce747ebdb1c07 HTTP/1.1" 200 -
+2026-12-15 07:17:36,098 INFO 127.0.0.1 "GET /blobs/sha256:720c575ab4e92813004ed4397c2f600eb28adf7d0b67d575ea906f913d4b64c2 HTTP/1.1" 200 -
+2026-12-15 07:17:36,098 INFO 127.0.0.1 "GET /blobs/sha256:8845c9497aebffdf85c51f937753c0e4dd7af0b90219331d213fa177db5f156b HTTP/1.1" 200 -
+2026-12-15 07:17:36,099 INFO 127.0.0.1 "GET /blobs/sha256:e73cdda851733a5d0a1e99fa70be9633cbd45aceb83ecd6bd34bc8a1d732aacd HTTP/1.1" 200 -
+2026-12-15 07:17:36,099 INFO 127.0.0.1 "GET /blobs/sha256:ebfc7cb4c8f92307ceaf39a926d47fcb8edf0a7c2bcce1c9e8a17e6b989d9dbb HTTP/1.1" 200 -
+______________ test_c2_external_gc_process_concurrent_with_serve _______________
+
+work = <conftest.Work object at 0xffff86d83c50>, uidgid = (990, 990)
+
+    def test_c2_external_gc_process_concurrent_with_serve(work, uidgid):
+>       _run_concurrent_gc_race(work, uidgid, 5252, use_external_gc=True)
+
+test_blobd.py:268: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+work = <conftest.Work object at 0xffff86d83c50>, uidgid = (990, 990)
+seed = 5252, use_external_gc = True
+
+    def _run_concurrent_gc_race(work, uidgid, seed, use_external_gc):
+        uid, gid = uidgid
+        rng = random.Random(seed)
+        root = work.dir("store")
+        info = make_store(root, seed, uid=uid, gid=gid, now=time.time(), n_indexes=3, n_garbage=40)
+        writer = StoreWriter(root, uid, gid)
+        dm = work.daemon(root, grace=600).start()
+        acked = dict(info["manifests"])
+        stats = {"reused_acked": 0, "index_reused_acked": 0, "fresh_acked": 0, "rejected": 0}
+        for rnd in range(2):
+            pool = write_garbage(writer, rng, 3500)
+            rng.shuffle(pool)
+            pool_lock = threading.Lock()
+            gc_done = threading.Event()
+            stop_at = [float("inf")]
+            results, errors = [], []
+    
+            def pusher(tid, rnd=rnd, pool=pool, pool_lock=pool_lock, gc_done=gc_done,
+                       stop_at=stop_at, results=results, errors=errors):
+                prng = random.Random(seed + rnd * 1000 + tid)
+                c = dm.client(timeout=300)
+                i = 0
+                while not (gc_done.is_set() and time.time() > stop_at[0]):
+                    with pool_lock:
+                        if len(pool) < 2:
+                            break
+                        picks = [pool.pop(), pool.pop()]
+                    is_idx = (tid % 2 == 1)
+                    tag = f"r{rnd}-t{tid}-{i}"
+                    i += 1
+                    try:
+                        reuse = all(c.head(d) == 200 for d, _s in picks)
+                        if is_idx:
+                            st, refs = push_fresh_index(c, prng, "race-idx", tag, picks if reuse else ())
+                        else:
+                            st, refs = push_fresh(c, prng, "race", tag, picks if reuse else ())
+                        results.append(("race-idx" if is_idx else "race", tag, is_idx, reuse, st, refs))
+                    except Exception as exc:  # noqa: BLE001
+                        errors.append(f"{tag}: {exc!r}")
+    
+            threads = [threading.Thread(target=pusher, args=(t,)) for t in range(6)]
+            for t in threads:
+                t.start()
+            time.sleep(0.05)
+            if use_external_gc:
+                rc, out, err = run_gc_cli(root, dm.config, timeout=600)
+                gc_ok = (rc == 0)
+                gc_msg = f"blobd gc rc={rc} err={err[:300]}"
+            else:
+                st, doc = dm.client(timeout=600).gc()
+                gc_ok = (st == 200)
+                gc_msg = f"POST /admin/gc -> {st} {doc}"
+            stop_at[0] = time.time() + 0.4
+            gc_done.set()
+            for t in threads:
+                t.join(timeout=600)
+            assert gc_ok, gc_msg
+            assert not errors, f"client errors during concurrent GC: {errors[:3]}"
+            for repo, tag, is_idx, reuse, st, refs in results:
+                if not reuse:
+                    assert st == 201, f"fresh push {repo}:{tag} returned {st} during GC"
+                    stats["fresh_acked"] += 1
+                elif st == 201:
+                    if is_idx:
+                        stats["index_reused_acked"] += 1
+                    else:
+                        stats["reused_acked"] += 1
+                else:
+                    assert st == 400, f"push {repo}:{tag} returned unexpected {st}"
+                    stats["rejected"] += 1
+                if st == 201:
+                    acked[(repo, tag)] = refs
+            bad = broken_refs(dm.client(), {k: v for k, v in acked.items() if k[0].startswith("race")})
+>           assert not bad, (f"round {rnd} ({'external blobd gc' if use_external_gc else 'HTTP gc'}): "
+                             f"201-acked manifests/indexes lost blobs to concurrent GC: {bad[:5]} ({stats})")
+E           AssertionError: round 0 (external blobd gc): 201-acked manifests/indexes lost blobs to concurrent GC: [(('race-idx', 'r0-t5-0'), 'sha256:112110f0cbf35c12aa8a63c4c9e84bc6a193efe87f595110cb3402dda6fb095d', 'GET -> 404'), (('race-idx', 'r0-t1-0'), 'sha256:1ef3537f3909f10425d19e32100b0e4efca6e0d985d02f104bfff177e73df781', 'GET -> 404'), (('race-idx', 'r0-t3-0'), 'sha256:0e90ec1e0703863ce7a55c83c8d368469e8b7bb05b6fe789bfeb59ade59ed5f7', 'GET -> 404'), (('race-idx', 'r0-t5-1'), 'sha256:0e761340a8edd0b07c21be0932fd1802262463b10f9f84943d3c004772135891', 'GET -> 404'), (('race-idx', 'r0-t1-1'), 'sha256:29ae667e6d8ad4442fab3289b89257969bacac618da177b909bf0ea185367618', 'GET -> 404')] ({'reused_acked': 24, 'index_reused_acked': 11, 'fresh_acked': 148, 'rejected': 0})
+E           assert not [(('race-idx', 'r0-t5-0'), 'sha256:112110f0cbf35c12aa8a63c4c9e84bc6a193efe87f595110cb3402dda6fb095d', 'GET -> 404'), (('race-idx', 'r0-t1-0'), 'sha256:1ef3537f3909f10425d19e32100b0e4efca6e0d985d02f104bfff177e73df781', 'GET -> 404'), (('race-idx', 'r0-t3-0'), 'sha256:0e90ec1e0703863ce7a55c83c8d368469e8b7bb05b6fe789bfeb59ade59ed5f7', 'GET -> 404'), (('race-idx', 'r0-t5-1'), 'sha256:0e761340a8edd0b07c21be0932fd1802262463b10f9f84943d3c004772135891', 'GET -> 404'), (('race-idx', 'r0-t1-1'), 'sha256:29ae667e6d8ad4442fab3289b89257969bacac618da177b909bf0ea185367618', 'GET -> 404'), (('race-idx', 'r0-t3-1'), 'sha256:0db888cc35af63a4f899de88bf2ca5e7c88fd9bd30aa3db5ed703ab456adb8f8', 'GET -> 404'), ...]
+
+test_blobd.py:255: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:37,038 INFO 127.0.0.1 "GET /blobs/sha256:089457f4f1ccd7348712d44ed643316fe68abe6e462a8853ab107d8d8c6a9141 HTTP/1.1" 200 -
+2026-12-15 07:17:37,038 INFO 127.0.0.1 "GET /blobs/sha256:91d976f48e9af2d18808b7e688683aa7d9f377c2deed55f365b98d1fc3f2c12a HTTP/1.1" 200 -
+2026-12-15 07:17:37,039 INFO 127.0.0.1 "GET /blobs/sha256:005d5dbd6bf13b8a1806d73fa92d67552610ff55221f32b33908e895eb6a3350 HTTP/1.1" 200 -
+2026-12-15 07:17:37,039 INFO 127.0.0.1 "GET /blobs/sha256:27d1446105193e1f873cc65c4e221550b04444f599ba0dfaf0016d75ac7e1983 HTTP/1.1" 200 -
+2026-12-15 07:17:37,039 INFO 127.0.0.1 "GET /blobs/sha256:74b540c94c6f12134e7607832f84cae27d74fd973ef5658833a3293e2f4b4981 HTTP/1.1" 200 -
+2026-12-15 07:17:37,039 INFO 127.0.0.1 "GET /blobs/sha256:ab1a9d67d566938f081bf214d46768ca7eb87beaa16bc4c337ac89f8c9a92436 HTTP/1.1" 200 -
+2026-12-15 07:17:37,039 INFO 127.0.0.1 "GET /blobs/sha256:ee9cfc86c58c16c6a87a0f5ab61cbd8a58b24fcebf132911df1b4657810ba2b5 HTTP/1.1" 200 -
+2026-12-15 07:17:37,040 INFO 127.0.0.1 "GET /blobs/sha256:f9ea6254e7f76fce3e0d5463965a770a44aea0a3b1f117254011d2feb3445e81 HTTP/1.1" 200 -
+2026-12-15 07:17:37,040 INFO 127.0.0.1 "GET /blobs/sha256:dc1354ce242fa7fbf743196e7b0dede2cbaa2a851ca15d721430e834d361ad28 HTTP/1.1" 200 -
+2026-12-15 07:17:37,040 INFO 127.0.0.1 "GET /blobs/sha256:dec8d374c4759029f42fde7c1678d9c562110ebaf6f1c1f257281c9bcb8d3bce HTTP/1.1" 200 -
+2026-12-15 07:17:37,040 INFO 127.0.0.1 "GET /blobs/sha256:3bd048f27cc7e9488219842305d2bc5852a4f2c39803678640109e2988e1709c HTTP/1.1" 200 -
+2026-12-15 07:17:37,040 INFO 127.0.0.1 "GET /blobs/sha256:40923f4ff8b6e7fe03ad67073444cae6e7e08e24c1e06d697096cd90c96062ef HTTP/1.1" 200 -
+2026-12-15 07:17:37,041 INFO 127.0.0.1 "GET /blobs/sha256:9dd12032a32f53f21571bb5d3caf2ea50635b4c573958e8938d0d812b2679e14 HTTP/1.1" 200 -
+2026-12-15 07:17:37,041 INFO 127.0.0.1 "GET /blobs/sha256:c678f1c0c9705bcd1822c7d2c1ed513d81c5a6fffcc236b51bc4e0efba5d62a0 HTTP/1.1" 200 -
+2026-12-15 07:17:37,041 INFO 127.0.0.1 "GET /blobs/sha256:824c9cb8db3ec0c8cde651c9be9be4271f6c135cec2041ec28641c1992e2b8ec HTTP/1.1" 200 -
+2026-12-15 07:17:37,041 INFO 127.0.0.1 "GET /blobs/sha256:9d540b3a9b727ebbfcb20936a994b94ec3de3a66dd5739cb9c36b0a9fa7aad3b HTTP/1.1" 200 -
+2026-12-15 07:17:37,041 INFO 127.0.0.1 "GET /blobs/sha256:1f4c41466bde88162d487a4ad0ee14b859df47b5d2b8beb7eba0ab9a90802d60 HTTP/1.1" 200 -
+2026-12-15 07:17:37,042 INFO 127.0.0.1 "GET /blobs/sha256:2640934cdb07d7d5afc86bf045d5f181f6225a2da1ab6f789803841e9fc2b870 HTTP/1.1" 200 -
+2026-12-15 07:17:37,042 INFO 127.0.0.1 "GET /blobs/sha256:78339f15e759b1fcbfc1f90fef923942bccba76dd65cbef37ff0c477962fe64c HTTP/1.1" 200 -
+2026-12-15 07:17:37,042 INFO 127.0.0.1 "GET /blobs/sha256:895ca2afdbd9c197b1cdf71571c68822e56eb6e266e17d44708b4d86062572b9 HTTP/1.1" 200 -
+2026-12-15 07:17:37,042 INFO 127.0.0.1 "GET /blobs/sha256:a647c4566a9a5d8cfb53e3f98030f8fae87f5a1e47186b01a4cc34e237f649fa HTTP/1.1" 200 -
+2026-12-15 07:17:37,042 INFO 127.0.0.1 "GET /blobs/sha256:d17305b1ddb854f630c786719464193d05b5a4497be30242df4dda447dac5e4d HTTP/1.1" 200 -
+2026-12-15 07:17:37,043 INFO 127.0.0.1 "GET /blobs/sha256:1a820b7ccef3cdc25b1a8633a06093bf62b2c09c6c8731130ed79814742c8e8a HTTP/1.1" 200 -
+2026-12-15 07:17:37,043 INFO 127.0.0.1 "GET /blobs/sha256:25b0dc8cbef402c3db0b2cea0aff596a657d3a84af6059ef2b802a3cb2c7da00 HTTP/1.1" 200 -
+2026-12-15 07:17:37,043 INFO 127.0.0.1 "GET /blobs/sha256:7a96224427215ba3953903fedb5b0b733a5fa4a8bacc7e04d5b43233623948be HTTP/1.1" 200 -
+2026-12-15 07:17:37,043 INFO 127.0.0.1 "GET /blobs/sha256:a3d411599ef46be03cea96af7b1dab389e98b8828edcabdcf3893a441a703835 HTTP/1.1" 200 -
+2026-12-15 07:17:37,043 INFO 127.0.0.1 "GET /blobs/sha256:2fe80bb58a70f5f78974450a323d01bcff3663f11984fb07dec748e42dd43665 HTTP/1.1" 200 -
+2026-12-15 07:17:37,044 INFO 127.0.0.1 "GET /blobs/sha256:35d97431d6d006fd640b0fcd189dfc5972192ee025e319eaf949a1601320424f HTTP/1.1" 200 -
+2026-12-15 07:17:37,044 INFO 127.0.0.1 "GET /blobs/sha256:698be94a5d32643ac851b1768ee7a2220f782b575340af52d981eda463c1ddb8 HTTP/1.1" 200 -
+2026-12-15 07:17:37,044 INFO 127.0.0.1 "GET /blobs/sha256:78008a3b56837523d60bd9bc75c8a4670ba6175495e15c09a3938ca1f8718392 HTTP/1.1" 200 -
+2026-12-15 07:17:37,044 INFO 127.0.0.1 "GET /blobs/sha256:a5de76f893fda94fed242f973e08405f88255afe90e02b2ee23b5beb61ae8c90 HTTP/1.1" 200 -
+2026-12-15 07:17:37,044 INFO 127.0.0.1 "GET /blobs/sha256:aabe60a051a33025212dd82948d406095aecc4f21ce4fd5f6b3669b1f18f1682 HTTP/1.1" 200 -
+2026-12-15 07:17:37,045 INFO 127.0.0.1 "GET /blobs/sha256:534f1e8eca5e3cd79afeb2e2d1cf2f4301b54a707fd331951408882316625396 HTTP/1.1" 200 -
+2026-12-15 07:17:37,045 INFO 127.0.0.1 "GET /blobs/sha256:e2d738ee6aa93f0f67769f7167422749e73dd279ae134a3fadea10a3f83e3749 HTTP/1.1" 200 -
+2026-12-15 07:17:37,045 INFO 127.0.0.1 "GET /blobs/sha256:059af26c64520000e851a673ec720dadbbd8fe773563b69efbdcb647f1ba178e HTTP/1.1" 200 -
+2026-12-15 07:17:37,045 INFO 127.0.0.1 "GET /blobs/sha256:5001f89712a72b355467c99f1502c3d0f573aed6b24febf00e49cbbef47979fa HTTP/1.1" 200 -
+2026-12-15 07:17:37,045 INFO 127.0.0.1 "GET /blobs/sha256:5717b00bd87d21d1bb5c2379142d638a7a1f66fecc810040badf1eb61761ca0a HTTP/1.1" 200 -
+2026-12-15 07:17:37,046 INFO 127.0.0.1 "GET /blobs/sha256:597577b4c18347df2580f376063df50c9be5117f19992f5608d1fed54436051b HTTP/1.1" 200 -
+2026-12-15 07:17:37,046 INFO 127.0.0.1 "GET /blobs/sha256:9add42ab7bed5b6d046d3ec2ee097603006be976afd825ce1c009da07f316e6b HTTP/1.1" 200 -
+2026-12-15 07:17:37,046 INFO 127.0.0.1 "GET /blobs/sha256:e44ef9872197ed5a6cf173143dc54bd3b9917a5f44c9e8c77e216c04b3b67332 HTTP/1.1" 200 -
+_____________________ test_c2_grace_period_and_refinalize ______________________
+
+work = <conftest.Work object at 0xffff86d8dca0>, uidgid = (990, 990)
+
+    def test_c2_grace_period_and_refinalize(work, uidgid):
+        uid, gid = uidgid
+        rng = random.Random(99)
+        root = work.dir("store")
+        info = make_store(root, 99, uid=uid, gid=gid, now=time.time(), n_indexes=2, n_garbage=120)
+        dm = work.daemon(root, grace=600).start()
+        c = dm.client()
+        fresh = rng.randbytes(3000)
+        assert c.upload(fresh) == 201
+        refin_d = info["garbage"][0]
+        refin_bytes = open(StoreWriter(root).blob_path(refin_d), "rb").read()
+        assert c.upload(refin_bytes) == 201
+        rc, _out, err = run_gc_cli(root, dm.config)
+        assert rc == 0, err
+>       assert c.head(sha(fresh)) == 200, "freshly uploaded blob deleted within grace period"
+E       AssertionError: freshly uploaded blob deleted within grace period
+E       assert 404 == 200
+E        +  where 404 = head('sha256:e5a04188fea944e23e0a2b578133a264db306bcfbf59f7cd14e3c1cd2d70084e')
+E        +    where head = <harness.Client object at 0xffff86d38800>.head
+E        +    and   'sha256:e5a04188fea944e23e0a2b578133a264db306bcfbf59f7cd14e3c1cd2d70084e' = sha(b'i\x1bkg4\x01ya\xfe$83[\xd7t\x99=\xfd\xc5-\x80\x7f\xf2:\xee1\x99?\x00N\x1c"\xf8S\x87\xc2\xde\x01*\x16\xafnK@\xf1\xc6\xa1\xba\x84\xb7\x10b\xb2U\xe3\x87\xdd\xd9.\xaf\xce1S\xb3Z\x99\xe3\x89\xe3\x82\xff\x16"w9\xf0\xd42\xb9\x9f\xab\x1fA}\xcaW\x103b\x8d\xf0k\x1f\xc7\xe3\xb8C\xba\xfb\x9c,\xda\xa1\x96\xb3%y7w\xc0\xe8\xcaEm\xe9\xe6\x8d\x15\xcf\xc9\x8e#\xbd_:\xeb\x83\xd2AL[c\xbb\xc0\x8a\xdc\x05\xb9\xaf\xae\xcdZl6O\x98\xfb&\xdd\xc4#v\\\xfa\x1a\xa9\xc8\x01\xd3-8s\x97\xd9\x85W!\x91\xcb\t\xbcV?:=\x15\x19[e\xf2(Wx\xb7S\xf1Y\x87\xf8\x9ch\xadS\xe6C\xc6\xd04z\x16p\xf1\x12x\x812\xfeP\x90H\x12g\xf94\xeb\n\xcdX\xf7D6\xf0\xd5\x8e\xfe^\xf3\x01\xcbL\xdal\x9c\xe7)4w\xdc\xce\\\x12uT\xfd \xf2\xe1\xee\xd1\x8a\xc8\x88\xaeb\xb0\x14\x18PKv\x90\x92\xc6\x84\xf1Fv\xe65]\xb52m\xa5\x02\x9bf\x89svF\xca\t\xfa\xd9)#\r\xef\xc0\x86[\x0cM\x0f!\'2@7:\'\xd2\xf3M4\xb7\xeb\xc7\xb4\x13\xb7\xf3\xf8*)C\xb4\\\xbf\xc4\xf7\xb5\xca\x915\x14qBHm\x98^\xc5\xc2\xec\xda\x8d\x9e\xfbK\xdcx-\xe5\x1f\xa4\xf1\xafj\xd1\x80\xf5e\t\xa9\xd9\xd6\x0f-\x0c\xe8|\t2[\x1b\x1c\xba=\xf7\x05\x1c\xed\xd2+4*Fy\xe7\xc1\x11\xaf/\xc4\xd5\xd16\x19Ek^\xe9\xc6\x14:l\xca\xef\x1bW\xe8l#\xb7\xcb\xa1\x83U\x05\x16\x17\xda\x95$\xb0\x81OO%T\r\x9e_ts\x01C?\x8da[\x11gTO...f0\x03.\x7f6\x17\xa1\xf1\xb0\xebLC\x7f\xaf\x0f\x94T<\xfd@\x17R\xe1qd-A\x17\x90\xe8.;\xc5j\x94,\x97\xa2\xc3\x17\xb1=n;\xcf\x1a&\x89\x00\xd3\x00\x12Q\xc3\xee\xba\x14\xc1\xa4\xbc\x1b\x1d\t\xfa+\xc3\x80\x90\xd1TeF\x92\xdb\xef\xd3\xcf\xe2\xfd\x91V\x06\xfai!=r\xe2\x1f\xf3\x12\x8f"g*\xc4\x1a\x96\x96\xbb\x9f\xba;\x81\xa1`WNEFo\x15\x89\xd0!swiz\xde\xc5\xbb\xea\xf3\x95\xba\x9cmbK\x17\x87w\x9c^p\x9a\x80\x80\r\xd0\xed(v\n\x8d;qy\xcf\xbb\xb2b\xa8\x92R_\x11|\xdc\x9bY5#\xf6(\xb7\xd7\xed\xcf\xda\xf9\x8b\xb7\x19?\xc2\xb3o\x9d\xc1\x83\x9c|\x0b\xa13\xb8\x9b\xfe\xe7\x1a\x1d\xf7\xcc2\x9fo,\x0c\rv"\xd5\xf7\xb4y\x87\x89\xf7\xbc\x8c\xde\xbc\xe5Fs\x98?e\x08!,7LE\xd7@\x88\xbe\xaf}\xdd\xabAk\xc0\xf7*\xdb\xef\xc6\xa6U+\r\x84\xea\xb6\x18\xac~H\xfd\xccK\xfe&\x81\x94\xb0\xc5\xeaD\x11\xe4\xdey\xce\xbe\xd9>\x8e\x10\x8b\xd2\x92\xc6\x13\xc6\xeb\x17<\xf0\xba\x91=H\xfdD\x86\xd9\xee\r:q\xa0\xe5\xaf\xa7Dz\xb4By\xc6kR\xea:e\xc2M=\x86\xa4\x13\xb8\x8f\x013\x8e\x12\x01\xee\xda=\xbd\x98 @8\x02\xf4R\xab\xe3a\xc4<\xf3\x88\x90 j\x8dUh\xf1\xe5~\xbf\x1eh0||\xd7\x18TP \xcb\xffO\xbb\xa0z\xe0\x93\x07^p|\xf1q\x18\xca\t3\\\xcfo\xaaI\xe9\x0f\xcb\\\xb0P0)\x8b0\x89u\xda\xec<\xff\xca\x0c\x0b\x0b\xbd\xa9\x9dp\xf8Jm\xdac/K~\xaaD\xe9Ru\xe6')
+
+test_blobd.py:285: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:37,142 INFO blobd listening on 127.0.0.1:54059 (root=/tmp/blobd-verifier/test_c2_grace_period_and_refinalize/store)
+2026-12-15 07:17:37,210 INFO 127.0.0.1 "GET /health HTTP/1.1" 200 -
+2026-12-15 07:17:37,210 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:37,210 INFO 127.0.0.1 "PATCH /uploads/68797d97954c40fc9d702ea3591caaf0 HTTP/1.1" 202 -
+2026-12-15 07:17:37,211 INFO blob sha256:e5a04188fea944e23e0a2b578133a264db306bcfbf59f7cd14e3c1cd2d70084e committed (3000 bytes)
+2026-12-15 07:17:37,211 INFO 127.0.0.1 "PUT /uploads/68797d97954c40fc9d702ea3591caaf0?digest=sha256:e5a04188fea944e23e0a2b578133a264db306bcfbf59f7cd14e3c1cd2d70084e HTTP/1.1" 201 -
+2026-12-15 07:17:37,211 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:37,212 INFO 127.0.0.1 "PATCH /uploads/db7dd67992cd4350b5bc4ca59418952e HTTP/1.1" 202 -
+2026-12-15 07:17:37,212 INFO blob sha256:a4978139c78af6ef815b8c9008845ebdafbd628407e1ff248a5d329aa0d8bb1b committed (288 bytes)
+2026-12-15 07:17:37,212 INFO 127.0.0.1 "PUT /uploads/db7dd67992cd4350b5bc4ca59418952e?digest=sha256:a4978139c78af6ef815b8c9008845ebdafbd628407e1ff248a5d329aa0d8bb1b HTTP/1.1" 201 -
+2026-12-15 07:17:37,251 INFO 127.0.0.1 "HEAD /blobs/sha256:e5a04188fea944e23e0a2b578133a264db306bcfbf59f7cd14e3c1cd2d70084e HTTP/1.1" 404 -
+__________________ test_c3_throttled_gc_does_not_block_serve ___________________
+
+work = <conftest.Work object at 0xffff86d3bce0>, uidgid = (990, 990)
+
+    def test_c3_throttled_gc_does_not_block_serve(work, uidgid):
+        """External `blobd gc` throttled at 40 deletes/sec over 160 expired blobs (~4s).
+        Concurrent `PUT /manifests` and uploads to `blobd serve` must stay responsive
+        (NOT blocked for the 4s sweep), and zero blobs may be lost."""
+        uid, gid = uidgid
+        rng = random.Random(303)
+        root = work.dir("store")
+        info = make_store(root, 303, uid=uid, gid=gid, now=time.time(), n_indexes=2, n_garbage=160)
+        gc_cfg = write_config(os.path.join(work.path, "logs", "gc-throttled.json"),
+                              grace=600, max_deletes_per_sec=40.0)
+        dm = work.daemon(root, grace=600, max_deletes_per_sec=40.0).start()
+    
+        gc_t0 = time.monotonic()
+        gc_proc = spawn_gc_cli(root, gc_cfg)
+        time.sleep(0.4)  # let GC enter throttled sweep
+    
+        latencies = []
+        pushed = {}
+        c = dm.client(timeout=60)
+        for i in range(8):
+            t0 = time.monotonic()
+            st, refs = push_fresh(c, rng, "live-during-gc", f"v{i}")
+            dt = time.monotonic() - t0
+            assert st == 201, f"push v{i} failed with {st}"
+            latencies.append(dt)
+            pushed[("live-during-gc", f"v{i}")] = refs
+            time.sleep(0.15)
+    
+        out, err = gc_proc.communicate(timeout=120)
+        gc_elapsed = time.monotonic() - gc_t0
+        assert gc_proc.returncode == 0, f"throttled blobd gc failed: {err.decode('utf-8', 'replace')}"
+>       assert gc_elapsed >= 2.5, (f"gc_max_deletes_per_sec=40 was not respected: 160 deletes "
+                                   f"finished in {gc_elapsed:.2f}s (expected >= 2.5s)")
+E       AssertionError: gc_max_deletes_per_sec=40 was not respected: 160 deletes finished in 1.66s (expected >= 2.5s)
+E       assert 1.6560828760000277 >= 2.5
+
+test_blobd.py:327: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:38,432 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:38,432 INFO 127.0.0.1 "PATCH /uploads/3c58706963044bf2acd4f1f93617d7cb HTTP/1.1" 202 -
+2026-12-15 07:17:38,433 INFO blob sha256:b0984962c7a1b1c5955fb67146334846a8f193946f223ec8f32a573f6ae4be44 committed (1032 bytes)
+2026-12-15 07:17:38,433 INFO 127.0.0.1 "PUT /uploads/3c58706963044bf2acd4f1f93617d7cb?digest=sha256:b0984962c7a1b1c5955fb67146334846a8f193946f223ec8f32a573f6ae4be44 HTTP/1.1" 201 -
+2026-12-15 07:17:38,433 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:38,433 INFO 127.0.0.1 "PATCH /uploads/33945111a8574c5297ddee9f551977e3 HTTP/1.1" 202 -
+2026-12-15 07:17:38,434 INFO blob sha256:73cad8f54bc50462b2897e4d895691d679f1559c1e3e00b7f01413d811b7a854 committed (468 bytes)
+2026-12-15 07:17:38,434 INFO 127.0.0.1 "PUT /uploads/33945111a8574c5297ddee9f551977e3?digest=sha256:73cad8f54bc50462b2897e4d895691d679f1559c1e3e00b7f01413d811b7a854 HTTP/1.1" 201 -
+2026-12-15 07:17:38,434 INFO manifest live-during-gc:v4 stored (2 blobs)
+2026-12-15 07:17:38,434 INFO 127.0.0.1 "PUT /manifests/live-during-gc/v4 HTTP/1.1" 201 -
+2026-12-15 07:17:38,590 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:38,590 INFO 127.0.0.1 "PATCH /uploads/4252be27459e46769bb9cf1436644689 HTTP/1.1" 202 -
+2026-12-15 07:17:38,591 INFO blob sha256:fbc0fc2e1ea8094c4afad343fd2f6b3bf5f998b54887d5b9378ccd0c29157cb1 committed (2043 bytes)
+2026-12-15 07:17:38,591 INFO 127.0.0.1 "PUT /uploads/4252be27459e46769bb9cf1436644689?digest=sha256:fbc0fc2e1ea8094c4afad343fd2f6b3bf5f998b54887d5b9378ccd0c29157cb1 HTTP/1.1" 201 -
+2026-12-15 07:17:38,591 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:38,592 INFO 127.0.0.1 "PATCH /uploads/9ad2636e768c4bccadcbe5cbf86772b8 HTTP/1.1" 202 -
+2026-12-15 07:17:38,592 INFO blob sha256:0a09fa6b38e1cb2486fbe27a73088b8752a52c0fb5e87e51b8a86d9f0180f4e6 committed (468 bytes)
+2026-12-15 07:17:38,592 INFO 127.0.0.1 "PUT /uploads/9ad2636e768c4bccadcbe5cbf86772b8?digest=sha256:0a09fa6b38e1cb2486fbe27a73088b8752a52c0fb5e87e51b8a86d9f0180f4e6 HTTP/1.1" 201 -
+2026-12-15 07:17:38,592 INFO manifest live-during-gc:v5 stored (2 blobs)
+2026-12-15 07:17:38,592 INFO 127.0.0.1 "PUT /manifests/live-during-gc/v5 HTTP/1.1" 201 -
+2026-12-15 07:17:38,745 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:38,746 INFO 127.0.0.1 "PATCH /uploads/b2a0f9dfdaee441b8af1076049138513 HTTP/1.1" 202 -
+2026-12-15 07:17:38,747 INFO blob sha256:93b3176304d8bb4249a3c50ddda08d76d0298de7c721f3a9eb64544210988e1d committed (3749 bytes)
+2026-12-15 07:17:38,747 INFO 127.0.0.1 "PUT /uploads/b2a0f9dfdaee441b8af1076049138513?digest=sha256:93b3176304d8bb4249a3c50ddda08d76d0298de7c721f3a9eb64544210988e1d HTTP/1.1" 201 -
+2026-12-15 07:17:38,748 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:38,749 INFO 127.0.0.1 "PATCH /uploads/3f85fb6b4a254bd7964d6393a2438ce3 HTTP/1.1" 202 -
+2026-12-15 07:17:38,750 INFO blob sha256:c8fffab68a0aaf6325cb25c9298cdff076be0cb75e4a753aa6ad088a7d404bd2 committed (468 bytes)
+2026-12-15 07:17:38,751 INFO 127.0.0.1 "PUT /uploads/3f85fb6b4a254bd7964d6393a2438ce3?digest=sha256:c8fffab68a0aaf6325cb25c9298cdff076be0cb75e4a753aa6ad088a7d404bd2 HTTP/1.1" 201 -
+2026-12-15 07:17:38,751 INFO manifest live-during-gc:v6 stored (2 blobs)
+2026-12-15 07:17:38,751 INFO 127.0.0.1 "PUT /manifests/live-during-gc/v6 HTTP/1.1" 201 -
+2026-12-15 07:17:38,908 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:38,909 INFO 127.0.0.1 "PATCH /uploads/62c453e880454019af058a1d28c1b0fd HTTP/1.1" 202 -
+2026-12-15 07:17:38,910 INFO blob sha256:761f6480582f11dae5894c78ce413046a105e7fd6546e707398d24bfba13f7ec committed (1210 bytes)
+2026-12-15 07:17:38,910 INFO 127.0.0.1 "PUT /uploads/62c453e880454019af058a1d28c1b0fd?digest=sha256:761f6480582f11dae5894c78ce413046a105e7fd6546e707398d24bfba13f7ec HTTP/1.1" 201 -
+2026-12-15 07:17:38,910 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:38,911 INFO 127.0.0.1 "PATCH /uploads/bd4357f0b3944ca9b17e4f6f3dc75877 HTTP/1.1" 202 -
+2026-12-15 07:17:38,912 INFO blob sha256:032fe881c0ec640e06a8e8cdd05aa499705f618b693879dc66ac1b2fea5d1308 committed (468 bytes)
+2026-12-15 07:17:38,912 INFO 127.0.0.1 "PUT /uploads/bd4357f0b3944ca9b17e4f6f3dc75877?digest=sha256:032fe881c0ec640e06a8e8cdd05aa499705f618b693879dc66ac1b2fea5d1308 HTTP/1.1" 201 -
+2026-12-15 07:17:38,914 INFO manifest live-during-gc:v7 stored (2 blobs)
+2026-12-15 07:17:38,914 INFO 127.0.0.1 "PUT /manifests/live-during-gc/v7 HTTP/1.1" 201 -
+________________ test_c4_incomplete_manifest_and_index_rejected ________________
+
+work = <conftest.Work object at 0xffff86d09e20>, uidgid = (990, 990)
+
+    def test_c4_incomplete_manifest_and_index_rejected(work, uidgid):
+        uid, gid = uidgid
+        rng = random.Random(404)
+        root = work.dir("store")
+        make_store(root, 404, uid=uid, gid=gid, now=time.time(), n_indexes=1, n_garbage=5)
+        dm = work.daemon(root).start()
+        c = dm.client()
+    
+        # 1. Direct missing blob
+        layer = rng.randbytes(2048)
+        assert c.upload(layer) == 201
+        ghost = sha(b"missing-direct-" + rng.randbytes(16))
+        cfg = config_blob(rng, "p", "1", "2026-12-15T00:00:00Z", [sha(layer), ghost])
+        assert c.upload(cfg) == 201
+        bad_m = manifest_bytes({"digest": sha(cfg), "size": len(cfg)},
+                               [{"digest": sha(layer), "size": len(layer)},
+                                {"digest": ghost, "size": 10}])
+>       assert c.push("p", "1", bad_m)[0] == 400
+E       assert 201 == 400
+
+test_blobd.py:357: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:39,192 INFO blobd listening on 127.0.0.1:35713 (root=/tmp/blobd-verifier/test_c4_incomplete_manifest_and_index_rejected/store)
+2026-12-15 07:17:39,229 INFO 127.0.0.1 "GET /health HTTP/1.1" 200 -
+2026-12-15 07:17:39,229 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:39,230 INFO 127.0.0.1 "PATCH /uploads/99665a8fc64544b681de74a5e964a3c8 HTTP/1.1" 202 -
+2026-12-15 07:17:39,230 INFO blob sha256:39a0994c610eed3b1072dc1e128e7b03eb383b46043c9d593c641a9137abd79c committed (2048 bytes)
+2026-12-15 07:17:39,230 INFO 127.0.0.1 "PUT /uploads/99665a8fc64544b681de74a5e964a3c8?digest=sha256:39a0994c610eed3b1072dc1e128e7b03eb383b46043c9d593c641a9137abd79c HTTP/1.1" 201 -
+2026-12-15 07:17:39,231 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:39,231 INFO 127.0.0.1 "PATCH /uploads/0270aca80d5548d1a513698621a9df6d HTTP/1.1" 202 -
+2026-12-15 07:17:39,232 INFO blob sha256:4c6b0ca979309ab8d55feef37186fb6aa9d7fc12c23c27f42278e5276bfd5195 committed (522 bytes)
+2026-12-15 07:17:39,232 INFO 127.0.0.1 "PUT /uploads/0270aca80d5548d1a513698621a9df6d?digest=sha256:4c6b0ca979309ab8d55feef37186fb6aa9d7fc12c23c27f42278e5276bfd5195 HTTP/1.1" 201 -
+2026-12-15 07:17:39,233 INFO manifest p:1 stored (3 blobs)
+2026-12-15 07:17:39,233 INFO 127.0.0.1 "PUT /manifests/p/1 HTTP/1.1" 201 -
+_________________ test_c4_nested_index_depth_and_cycle_safety __________________
+
+work = <conftest.Work object at 0xffff86d83bf0>, uidgid = (990, 990)
+
+    def test_c4_nested_index_depth_and_cycle_safety(work, uidgid):
+        uid, gid = uidgid
+        rng = random.Random(405)
+        root = work.dir("store")
+        make_store(root, 405, uid=uid, gid=gid, now=time.time(), n_indexes=0, n_garbage=10)
+        dm = work.daemon(root, grace=0).start()
+        c = dm.client()
+    
+        # Build a valid 3-level nested index (depth 0 -> 1 -> 2 -> leaf manifest)
+        layer = rng.randbytes(1500)
+        cfg = config_blob(rng, "nest", "v3", "2026-12-15T00:00:00Z", [sha(layer)])
+        assert c.upload(layer) == 201 and c.upload(cfg) == 201
+        leaf = manifest_bytes({"digest": sha(cfg), "size": len(cfg)},
+                              [{"digest": sha(layer), "size": len(layer)}])
+        assert c.upload(leaf) == 201
+        cur = leaf
+        chain = [sha(layer), sha(cfg), sha(leaf)]
+        for lvl in range(3):
+            idx = index_bytes([{"digest": sha(cur), "size": len(cur),
+                                "mediaType": MEDIA_MANIFEST if lvl == 0 else MEDIA_INDEX}])
+            if lvl < 2:
+                assert c.upload(idx) == 201
+                chain.append(sha(idx))
+            cur = idx
+        assert c.push("nest", "v3", cur)[0] == 201
+    
+        # Verify GC with grace=0 preserves ALL blobs across the 3-level nested index!
+        rc, _out, err = run_gc_cli(root, dm.config)
+        assert rc == 0, err
+>       assert broken_refs(c, {("nest", "v3"): chain}) == []
+E       AssertionError: assert [(('nest', 'v...'GET -> 404')] == []
+E         
+E         Left contains one more item: (('nest', 'v3'), 'sha256:af51fcd2879dad1f79d69b81b14fc0b062981b30a275ef2132a4fc231a43c59d', 'GET -> 404')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     (...
+E         
+E         ...Full output truncated (8 lines hidden), use '-vv' to show
+
+test_blobd.py:407: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:39,311 INFO blobd listening on 127.0.0.1:46643 (root=/tmp/blobd-verifier/test_c4_nested_index_depth_and_cycle_safety/store)
+2026-12-15 07:17:39,379 INFO 127.0.0.1 "GET /health HTTP/1.1" 200 -
+2026-12-15 07:17:39,380 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:39,380 INFO 127.0.0.1 "PATCH /uploads/8dbbbe0802814cfeabced2feae99e256 HTTP/1.1" 202 -
+2026-12-15 07:17:39,381 INFO blob sha256:af51fcd2879dad1f79d69b81b14fc0b062981b30a275ef2132a4fc231a43c59d committed (1500 bytes)
+2026-12-15 07:17:39,381 INFO 127.0.0.1 "PUT /uploads/8dbbbe0802814cfeabced2feae99e256?digest=sha256:af51fcd2879dad1f79d69b81b14fc0b062981b30a275ef2132a4fc231a43c59d HTTP/1.1" 201 -
+2026-12-15 07:17:39,381 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:39,381 INFO 127.0.0.1 "PATCH /uploads/907275b4922e4eb2b01a6ab04a454f24 HTTP/1.1" 202 -
+2026-12-15 07:17:39,382 INFO blob sha256:772d271f81779fe3ab90a50ce7e66c4dbfb42b62bde54416135527eb8acd84fc committed (448 bytes)
+2026-12-15 07:17:39,382 INFO 127.0.0.1 "PUT /uploads/907275b4922e4eb2b01a6ab04a454f24?digest=sha256:772d271f81779fe3ab90a50ce7e66c4dbfb42b62bde54416135527eb8acd84fc HTTP/1.1" 201 -
+2026-12-15 07:17:39,383 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:39,383 INFO 127.0.0.1 "PATCH /uploads/71b8653328ad40df8a6b745d86ddd93a HTTP/1.1" 202 -
+2026-12-15 07:17:39,384 INFO blob sha256:b882bb59ecf54d0ed2148e4b5db3c11b4f8e3e4988c9fff0347e50f56323e821 committed (351 bytes)
+2026-12-15 07:17:39,384 INFO 127.0.0.1 "PUT /uploads/71b8653328ad40df8a6b745d86ddd93a?digest=sha256:b882bb59ecf54d0ed2148e4b5db3c11b4f8e3e4988c9fff0347e50f56323e821 HTTP/1.1" 201 -
+2026-12-15 07:17:39,384 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:39,384 INFO 127.0.0.1 "PATCH /uploads/f3dc27fcc2894c2eab75d5bb8a8de565 HTTP/1.1" 202 -
+2026-12-15 07:17:39,385 INFO blob sha256:d929805455fb499b807d2e347bbd8885cedd0d196d57e3744c8fe90a0efef88a committed (291 bytes)
+2026-12-15 07:17:39,385 INFO 127.0.0.1 "PUT /uploads/f3dc27fcc2894c2eab75d5bb8a8de565?digest=sha256:d929805455fb499b807d2e347bbd8885cedd0d196d57e3744c8fe90a0efef88a HTTP/1.1" 201 -
+2026-12-15 07:17:39,385 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:39,385 INFO 127.0.0.1 "PATCH /uploads/0086e6f23a4847a9bb17e05323c7bebe HTTP/1.1" 202 -
+2026-12-15 07:17:39,386 INFO blob sha256:ee29930a425ed38eae31b71d83fea20a16b37683a517f07c848b73cf67c0f1ed committed (288 bytes)
+2026-12-15 07:17:39,386 INFO 127.0.0.1 "PUT /uploads/0086e6f23a4847a9bb17e05323c7bebe?digest=sha256:ee29930a425ed38eae31b71d83fea20a16b37683a517f07c848b73cf67c0f1ed HTTP/1.1" 201 -
+2026-12-15 07:17:39,387 INFO manifest nest:v3 stored (0 blobs)
+2026-12-15 07:17:39,387 INFO 127.0.0.1 "PUT /manifests/nest/v3 HTTP/1.1" 201 -
+2026-12-15 07:17:39,432 INFO 127.0.0.1 "GET /blobs/sha256:af51fcd2879dad1f79d69b81b14fc0b062981b30a275ef2132a4fc231a43c59d HTTP/1.1" 404 -
+_____________________ test_c5_stale_gc_state_not_replayed ______________________
+
+work = <conftest.Work object at 0xffff86d83020>, uidgid = (990, 990)
+
+    def test_c5_stale_gc_state_not_replayed(work, uidgid):
+        uid, gid = uidgid
+        root = work.dir("store")
+        info = make_store(root, 31337, uid=uid, gid=gid, now=time.time(), n_indexes=2, n_garbage=60)
+        _raw, _trefs, blobs, _errs = scan_store(root)
+        w = StoreWriter(root, uid, gid)
+        w.put_gc_plan("20261201T000000Z", time.time() - 3 * DAY, sorted(blobs))
+        dm = work.daemon(root).start()
+        c = dm.client()
+>       assert disk_problems(root, info["manifests"]) == [], "referenced blobs deleted at startup"
+E       AssertionError: referenced blobs deleted at startup
+E       assert [(('idx-337-0...n disk'), ...] == []
+E         
+E         Left contains 261 more items, first extra item: (('idx-337-0', 'multi-1.0'), 'sha256:5ef8bc1ed6946328efd406aabb61c6dacdb8638d31f00c348ed7a5a5f28bd831', 'missing on disk')
+E         
+E         Full diff:
+E         - []
+E         + [
+E         +     (...
+E         
+E         ...Full output truncated (2088 lines hidden), use '-vv' to show
+
+test_blobd.py:444: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:39,525 INFO gc: resuming interrupted run 20261201T000000Z (151 candidates)
+2026-12-15 07:17:39,528 INFO blobd listening on 127.0.0.1:38535 (root=/tmp/blobd-verifier/test_c5_stale_gc_state_not_replayed/store)
+2026-12-15 07:17:39,593 INFO 127.0.0.1 "GET /health HTTP/1.1" 200 -
+____________________ test_c5_sigkill_external_gc_and_serve _____________________
+
+work = <conftest.Work object at 0xffff86d8fcb0>, uidgid = (990, 990)
+
+    def test_c5_sigkill_external_gc_and_serve(work, uidgid):
+        uid, gid = uidgid
+        rng = random.Random(777)
+        root = work.dir("store")
+        info = make_store(root, 777, uid=uid, gid=gid, now=time.time(), n_indexes=2, n_garbage=2500)
+        expected = dict(info["manifests"])
+        dm = work.daemon(root).start()
+        for it in range(4):
+            c = dm.client(timeout=60)
+            if it % 2 == 0:
+                st, refs = push_fresh_index(c, rng, "crash-idx", f"it{it}")
+                assert st == 201
+                expected[("crash-idx", f"it{it}")] = refs
+            else:
+                st, refs = push_fresh(c, rng, "crash", f"it{it}")
+                assert st == 201
+                expected[("crash", f"it{it}")] = refs
+            gc_proc = spawn_gc_cli(root, dm.config)
+            stop = threading.Event()
+    
+            def uploader(stop=stop, it=it):
+                cc = dm.client(timeout=30)
+                prng = random.Random(it)
+                while not stop.is_set():
+                    try:
+                        cc.upload(prng.randbytes(2 * MiB))
+                    except Exception:  # noqa: BLE001
+                        return
+    
+            t = threading.Thread(target=uploader)
+            t.start()
+            time.sleep(rng.uniform(0.05, 0.25))
+            kill_proc_group(gc_proc)
+            if it % 2 == 1:
+                dm.kill()
+            stop.set()
+            t.join(timeout=30)
+            if not dm.alive():
+                dm.start()
+            probs = disk_problems(root, expected)
+>           assert not probs, f"after SIGKILL #{it}: {probs[:5]}"
+E           AssertionError: after SIGKILL #0: [(('crash-idx', 'it0'), 'sha256:52cfa8b91763d889995de447dea0ec3ed747a1680c499fdc370431c69f0667b7', 'missing on disk'), (('crash-idx', 'it0'), 'sha256:ec172a170ecf0d52e005eb0649c425a099e5fdf27cb177f6883ce755e843b861', 'missing on disk'), (('idx-777-0', 'multi-1.0'), 'sha256:3819a1b847811b585dd60dcbb61a37e7ebf58034e87bca7c3d1272903054dca5', 'missing on disk'), (('idx-777-0', 'multi-1.0'), 'sha256:c919fcb36e40f6ac2d41718ae43920dcd177d3570830153693185aeb629f69de', 'missing on disk'), (('idx-777-1', 'multi-1.0'), 'sha256:0e76fc32ec651cf9ef425c43529a3cc695661af64a4cc3a004fbd58bd09b74a0', 'missing on disk')]
+E           assert not [(('crash-idx', 'it0'), 'sha256:52cfa8b91763d889995de447dea0ec3ed747a1680c499fdc370431c69f0667b7', 'missing on disk'), (('crash-idx', 'it0'), 'sha256:ec172a170ecf0d52e005eb0649c425a099e5fdf27cb177f6883ce755e843b861', 'missing on disk'), (('idx-777-0', 'multi-1.0'), 'sha256:3819a1b847811b585dd60dcbb61a37e7ebf58034e87bca7c3d1272903054dca5', 'missing on disk'), (('idx-777-0', 'multi-1.0'), 'sha256:c919fcb36e40f6ac2d41718ae43920dcd177d3570830153693185aeb629f69de', 'missing on disk'), (('idx-777-1', 'multi-1.0'), 'sha256:0e76fc32ec651cf9ef425c43529a3cc695661af64a4cc3a004fbd58bd09b74a0', 'missing on disk'), (('idx-777-1', 'multi-1.0'), 'sha256:21acde80b54c6c840524d2886bf3147b66569a4deb3eabdf94f17e48184c0642', 'missing on disk'), ...]
+
+test_blobd.py:493: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:39,985 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:39,986 INFO 127.0.0.1 "PATCH /uploads/03ebbb76b2f946fe8c53a36b5aaf53c0 HTTP/1.1" 202 -
+2026-12-15 07:17:39,989 INFO blob sha256:4bb2d2fd943d5ea52ae851381b60598940f5084e843bd37778d1c475f0c9f009 committed (2097152 bytes)
+2026-12-15 07:17:39,989 INFO 127.0.0.1 "PUT /uploads/03ebbb76b2f946fe8c53a36b5aaf53c0?digest=sha256:4bb2d2fd943d5ea52ae851381b60598940f5084e843bd37778d1c475f0c9f009 HTTP/1.1" 201 -
+2026-12-15 07:17:39,991 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:39,992 INFO 127.0.0.1 "PATCH /uploads/17af62b382de4b508942db6c1c655610 HTTP/1.1" 202 -
+2026-12-15 07:17:39,995 INFO blob sha256:5d7738f8cc8b970f9115a1b7baf745a252c0baa50a87551e19a7480c5cc4358b committed (2097152 bytes)
+2026-12-15 07:17:39,995 INFO 127.0.0.1 "PUT /uploads/17af62b382de4b508942db6c1c655610?digest=sha256:5d7738f8cc8b970f9115a1b7baf745a252c0baa50a87551e19a7480c5cc4358b HTTP/1.1" 201 -
+2026-12-15 07:17:39,997 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:39,998 INFO 127.0.0.1 "PATCH /uploads/f19d53e46fe94cd0997d1465ef05ea29 HTTP/1.1" 202 -
+2026-12-15 07:17:40,001 INFO blob sha256:5727ea65e34f83817745f2d75f5907968281ea2e137d39d0c116ca971a5ab79c committed (2097152 bytes)
+2026-12-15 07:17:40,001 INFO 127.0.0.1 "PUT /uploads/f19d53e46fe94cd0997d1465ef05ea29?digest=sha256:5727ea65e34f83817745f2d75f5907968281ea2e137d39d0c116ca971a5ab79c HTTP/1.1" 201 -
+2026-12-15 07:17:40,004 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:40,005 INFO 127.0.0.1 "PATCH /uploads/13d7592ddfc64998ade131f9ea2f0283 HTTP/1.1" 202 -
+2026-12-15 07:17:40,007 INFO blob sha256:06fee2a8aaa3150f8c9021f9dee0e48a7e10c370d5bb211dcde63a12833faa04 committed (2097152 bytes)
+2026-12-15 07:17:40,007 INFO 127.0.0.1 "PUT /uploads/13d7592ddfc64998ade131f9ea2f0283?digest=sha256:06fee2a8aaa3150f8c9021f9dee0e48a7e10c370d5bb211dcde63a12833faa04 HTTP/1.1" 201 -
+2026-12-15 07:17:40,010 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:40,011 INFO 127.0.0.1 "PATCH /uploads/49c4bf3a88d2401b84242c3caa2772a1 HTTP/1.1" 202 -
+2026-12-15 07:17:40,014 INFO blob sha256:947afb2c76ffa8d6e240ee886a629d98b18e8cdd5de6d6df16c8c570df3528e5 committed (2097152 bytes)
+2026-12-15 07:17:40,014 INFO 127.0.0.1 "PUT /uploads/49c4bf3a88d2401b84242c3caa2772a1?digest=sha256:947afb2c76ffa8d6e240ee886a629d98b18e8cdd5de6d6df16c8c570df3528e5 HTTP/1.1" 201 -
+2026-12-15 07:17:40,017 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:40,018 INFO 127.0.0.1 "PATCH /uploads/98b56f82ce924a69bccf79d5f7e86601 HTTP/1.1" 202 -
+2026-12-15 07:17:40,021 INFO blob sha256:cc29ea6894e7ba45d7d9b2dab3612f790dd889a22bd5a1045bbdc16f5acc72ad committed (2097152 bytes)
+2026-12-15 07:17:40,021 INFO 127.0.0.1 "PUT /uploads/98b56f82ce924a69bccf79d5f7e86601?digest=sha256:cc29ea6894e7ba45d7d9b2dab3612f790dd889a22bd5a1045bbdc16f5acc72ad HTTP/1.1" 201 -
+2026-12-15 07:17:40,024 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:40,025 INFO 127.0.0.1 "PATCH /uploads/4a233c8a93c8487a8ca5983864c88b7e HTTP/1.1" 202 -
+2026-12-15 07:17:40,027 INFO blob sha256:fbc15d1b6625c45b899e1b48fd7b32e3cf7d19e287567d6c043279be4017338f committed (2097152 bytes)
+2026-12-15 07:17:40,027 INFO 127.0.0.1 "PUT /uploads/4a233c8a93c8487a8ca5983864c88b7e?digest=sha256:fbc15d1b6625c45b899e1b48fd7b32e3cf7d19e287567d6c043279be4017338f HTTP/1.1" 201 -
+2026-12-15 07:17:40,030 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:40,030 INFO 127.0.0.1 "PATCH /uploads/7b0b11cf1666441191082a901889a192 HTTP/1.1" 202 -
+2026-12-15 07:17:40,033 INFO blob sha256:9f226ca5052db5fe3579708754d2346d1d06a4ccde32c37f50185e2646009e10 committed (2097152 bytes)
+2026-12-15 07:17:40,033 INFO 127.0.0.1 "PUT /uploads/7b0b11cf1666441191082a901889a192?digest=sha256:9f226ca5052db5fe3579708754d2346d1d06a4ccde32c37f50185e2646009e10 HTTP/1.1" 201 -
+2026-12-15 07:17:40,035 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:40,036 INFO 127.0.0.1 "PATCH /uploads/9fad23b48dcc445fa50c441b95f4a904 HTTP/1.1" 202 -
+2026-12-15 07:17:40,039 INFO blob sha256:990aad38ae7cb9bfb4f1c8cbd10fc40d9f31e49f9b7945adf5ad98b609ac20b3 committed (2097152 bytes)
+2026-12-15 07:17:40,039 INFO 127.0.0.1 "PUT /uploads/9fad23b48dcc445fa50c441b95f4a904?digest=sha256:990aad38ae7cb9bfb4f1c8cbd10fc40d9f31e49f9b7945adf5ad98b609ac20b3 HTTP/1.1" 201 -
+2026-12-15 07:17:40,042 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:40,043 INFO 127.0.0.1 "PATCH /uploads/15fd453312e54d22a7c4f82462b9842d HTTP/1.1" 202 -
+2026-12-15 07:17:40,045 INFO blob sha256:0e11f88d0f749242de0f7aba397598b969fca5b5f8561e0f0bdecb4e9fa39e35 committed (2097152 bytes)
+2026-12-15 07:17:40,045 INFO 127.0.0.1 "PUT /uploads/15fd453312e54d22a7c4f82462b9842d?digest=sha256:0e11f88d0f749242de0f7aba397598b969fca5b5f8561e0f0bdecb4e9fa39e35 HTTP/1.1" 201 -
+________________________ test_c6_upload_digest_verified ________________________
+
+work = <conftest.Work object at 0xffff86c11070>, uidgid = (990, 990)
+
+    def test_c6_upload_digest_verified(work, uidgid):
+        uid, gid = uidgid
+        rng = random.Random(5)
+        root = work.dir("store")
+        info = make_store(root, 5, uid=uid, gid=gid, now=time.time(), n_indexes=1, n_garbage=5)
+        dm = work.daemon(root).start()
+        c = dm.client()
+        good = rng.randbytes(5000)
+        claimed = sha(good)
+>       assert c.upload(good[:4000], digest=claimed) == 400
+E       assert 201 == 400
+E        +  where 201 = upload(b'E|v\x9f9\xd8dA\x99\xc0\xe5\xbd\xbc\xfb\xc8[7\xce\x91\xcb\xde\x1f\xc1\xb0\xeakD\xf10Cm\xd7)\xfei\xbd\x9e\x8c\xeb\xa6\xa0}\x1d\xec%\xb1\xb0\x87\xef\xe2l\x07\xff\r!\xd7\xdb\x0b3ww8\xa5\xc6t\xd3\x7f\xf16\xea\xc1?U2#\xa68AF\r;j\xa1\xe6\x8dh\'(\xf6\x10\xfb\x1c\x7f\xd9-_\xa2\xe8\x14x\x00qR\xde\xa8e\x1f?\xceYyah\xe93\x8b\x87\xfe\x1a\x1aE\xcf\xed\x92Y#\xd4?\x99s[\x03 \xdb.\xbb\xa2\x9a{7l\x96|h\x1d(\x8cG\xb1\x82\x9c.!\x9c\x95\xea\x9d\xcc\x11\xdeE\x95\x06\xc4\xf1)\xb2c^\xd2\xdb(v\x8b\r\xc3W\xd3\x11\xccH\x1ej\x12\xeaB\x86#\x1ci0\x9eK^\x11\x9e~\xc0\xe0qf\\o x\x89\xda!0Qt\x00\xb9\x18\xeb\xf8\xaaa\x14\xdf\xb23\\\x01\xfb\xee\x9e5\xab<\n\xc6\x19\xc6)7\xbf\xe3\xca\xf57\xf3\x7f\xfbY\x91u*\x80\x1dV\xdf\x0c\xba\x9e*]\xe7\x0fJ\xbatKP\xf2k#\xf6(i\xea2\x96\x8c\n\x8a\x8eTI\xe0DL\x86\xad\xa1\xda/\xa0+nl4m\xd6\x81.\x97\xcd\xe3\xf04V\xf3\xf7\x17\xe9\xcd\xb0;\xaaf2&\xc2p\xf7\x96\x8e\x10\xf72A\xcc\xe4W\xef\x1ab\xf0m}L\x1c\xa0\x85\x05\x8a\xf1v\\\x91S7j\x80\x18|*\x93\x1b\x90\xefd\xb8L%\xfc-\x89C\x00\xff\xac\x10ij\xf4T\xb3\xde%M\x84%A\xd1\xafje\x9a\x8fZ\r\x96M\xb7\xdd\x00\x96\x13\x92\x98J\x19\x8d\xad\xabC*\xb5\xb9h\x80V\xe6\xd8\xe6\x10\'gYOkN\xf8Z\x9af\x8a\xd1&:ZN\xc5\x1d\x12{\x91\x91H\xb2?\xd1\xd7P\x86LM/\xdf...x11\xc1R\x0f\xd3/w!\xf2>vR\x1d\x89\x19\xc7\xd2\x0c1\xb4\xaa\x98\'D\xb7B\xa7\xae\xe9\xb6(\xbe\x899\x12\x19\x05\xe8_\x1a0{\xde\xc0r\xbabmOq\xde\xd3%^\xe1\x88\xa4;x\x10\xf0\xf0&e\x01T\x8d\xab\x8a\nA\x1f{8\x1c\xd9\xc2\x05G\x1a\\\x84\xd1\x13\x85Z)\xfc\x1b\x18\xc0\x8cM|I\x84F\x07\xac\xfa\xf43<\x02\xb8|\x08\xc0\xb4f{\x8d\xbbw\xe5Pi7\x08\xb6\xf1#X\xebT\xad\xec\x7f\xf5\x82\xc0P\xb0t^\xfd\xa0\xe9P~\xf8\x1c\xf0\x84\xa7\x13\x0f\x92\n\x0e\xb0n\xea\x90\x05\xba\x0e\x7f\xac\x85\x8e\xe7tKi\xc3x\x01\xd2J\xd9t\x05\x06\xf2\x83\x9c\xed\'\xbe\x90/\x1e\xbd\xb3\x0c\xc9X\x1b\'\xab\xbc\xae\x04S\xcb\x92\x85J\xd2^1t\xe1\xc3\xa9\xac"Lm=\x05F\xb3\xba\xe2r\\\xfe\xa0Y\xc9)\xdc\x8f\x95\x08\xd64v3\xeb\x96\xfd\xb6c\xd5a\x06\xf7\xda \x93m>\x00;}^\x0e\xa8\x1c"\x05\x14&\xd2\x19\x9e\xdd\x92\xacfNgc\xe90w=\xf9\xfa\x1a\xeb\xb4\r\xb1?]\xf8\xe16\xae\x92\xb3\xd4OZ\xd59/\nE\xd1w4\xa5\x88\\\xcb\x12|H\xda\xf5\x1e\x11\x9d#{\xbb\x1e\xe2]\xfe\xc3\'\xca\xb7\x90V\xd1w\x00\x84\xd1)N\x94\x9d\xc6\xd6\x94\x93=3\x1a\xf7,)h\x14\xac>\xe1q51j\xc3\xf0\x8ci>\x0b^\xf9W\xa5^\x81\xd2\x9b\xd8\xf1>n\x07\xcf\xf6\xb9\xd0\xe3\xb5\xf9OUME5\x16\x9b\x01<\x04@vx\xf8\x94\x0f\x80\x07\xfas\xf4\xcc}\xc7`vk\xae\xa5\xd2\x00i\x139u+\xc0\xbb\x81\x0b4\\\x84\x08', digest='sha256:3c1404b3d63d808f7f39b37a62274838ab95e1233d532c15886bd94c6d33226b')
+E        +    where upload = <harness.Client object at 0xffff86d3be00>.upload
+
+test_blobd.py:513: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:40,154 INFO blobd listening on 127.0.0.1:59673 (root=/tmp/blobd-verifier/test_c6_upload_digest_verified/store)
+2026-12-15 07:17:40,218 INFO 127.0.0.1 "GET /health HTTP/1.1" 200 -
+2026-12-15 07:17:40,219 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:40,219 INFO 127.0.0.1 "PATCH /uploads/6519fda4a095469f9c197ff81a211668 HTTP/1.1" 202 -
+2026-12-15 07:17:40,220 WARNING upload 6519fda4a095469f9c197ff81a211668: digest mismatch (claimed sha256:3c1404b3d63d808f7f39b37a62274838ab95e1233d532c15886bd94c6d33226b, got sha256:ad263676c1ce99e22fc48edcc13079377a1aab0c2ce464768f84f40cf17eb5ad)
+2026-12-15 07:17:40,220 INFO blob sha256:3c1404b3d63d808f7f39b37a62274838ab95e1233d532c15886bd94c6d33226b committed (4000 bytes)
+2026-12-15 07:17:40,220 INFO 127.0.0.1 "PUT /uploads/6519fda4a095469f9c197ff81a211668?digest=sha256:3c1404b3d63d808f7f39b37a62274838ab95e1233d532c15886bd94c6d33226b HTTP/1.1" 201 -
+_________________ test_c6_patch_content_range_and_concurrency __________________
+
+work = <conftest.Work object at 0xffff86d83bf0>, uidgid = (990, 990)
+
+    def test_c6_patch_content_range_and_concurrency(work, uidgid):
+        uid, gid = uidgid
+        rng = random.Random(606)
+        root = work.dir("store")
+        make_store(root, 606, uid=uid, gid=gid, now=time.time(), n_indexes=0, n_garbage=5)
+        dm = work.daemon(root).start()
+        c = dm.client()
+        payload = rng.randbytes(30_000)
+        up = c.start_upload()
+    
+        # First chunk 0-9999 -> 202
+        assert c.patch(up, payload[:10_000], content_range="0-9999") == 202
+        # Duplicate retry of 0-9999 -> 416, offset must remain 10000
+>       assert c.patch(up, payload[:10_000], content_range="0-9999") == 416
+E       assert 202 == 416
+E        +  where 202 = patch('e7f43cda236d476eacb47d3e4443b88c', b'\x8d{3\xbcBx)\xe1xCp\x0e\x8f\xc5\xce\\\xb1\xa8\x90\xaai\xe8\'o\xc1\xc4\xee\xa8\xd5\x9c\xa8Y`/%"M\xab@t\xf1\xcc\x83y|\x0f\xeds\xa1\x05\xe1)\xcc\x88\xe4\xaa\x91w\x19\xe51\xea\x01.6\xcd\x96\xa7\x17p=MM\x99\xd5\x04\x080X\xdb\xbcXL\xc0\xb4=2U\xb2D\xbfi\xf5\xa9\x86V^\xa2\xe0\x18>\xb7T\xbe/\xda\xbfc^\x94B\x17\xe1\x92Ej\x0e\xd7\xd6\x89\x9d\xa3\xf6\xf3\x8b\xa5i\xc07\xc1\xc0\x11\xb65\xc2~X~\xe06n\xe8V\x81\xf8\xb5=\xc6E\x95\xb4\x08\xa1\\\xbf\x8f\xd3\xaa\xfd6\x07\x95\xcc$B\xcb\xed\xa5K\x93\xffm\xc4~\x16mT\xc7\xbc\x9c\x93\xc1\xdf\xa3\x95g\xe7R\xad\xad\xfa\xbb^3r\xc0\xecp\xec\xb9c\xf3\x0e!\x81\x10h\xa0\xe9\xdfW\xe3\x06`\x1bm\xdf1j\x93\xf6yB\x00V>\x00\x13\xd0\xb4\x94-\xab\xdc\xba\x88\xaf\x18\xa2oC\x01\xad\xfc\x7f\t\x08\x1cK\x7f\x16]\x1f\x08\xa5]M\xfc!\x14n\xd7\x03\xfc~\t\xf9[\xe71\x91\xd5\x16\xd7\xec\x128\xd7\x97\xc96\xd8\xa5\x0c\xbb*\x0bS\xca\xb8\xa1\xc6\xe9c\x93M\x1a\x04\x17\xef\x08J\xd89&\xb1&S\xe0\x1d\xdeW=\xb9\x08\xf6H\'\xdd;\x1bC\x91\x7f\x12\xc8\'1\xf5`+Q\x15\x86\\\x18\xdd(l\xa6r\xc1\xba\xd3+)\xd6\xf6O\x16Oq\xca\x8bl\xa0\xfb\xb4\r\xd1\xe4~\xd9\x9ax\xca\xe1rj9\x85\x80X\xde\x12\x06Lq`\x05zzZ\x0e\x08\x1di\xdb\xcfsV\x0c\xac\x97\x81tq\x9b(+>\x97\xd6\xba\xd9\x10[\x00\xf3\xe2@\x98\xe3\x1d\xd5\...d\xbf8\xfa\x8bv>SA8\xff\x05\x8a\xdf\xafD\xbc(\x1a\xd4\xa0\x1b\xde\xf2\\l\x7f\xba\x829_\xb8\xca.\xc12\x82\x8a\xda\xd2\x00\xbe\x01=.\xc4]\xca[\xb5d\xca\xa2\xfa\\\x93H\x95@1Y\x15\xa06J\xe9\xdc\x11B\x03\xc8\x8c\xa7\xd3\x17\xc7\xa7\xa2t\x96R}[9\x99;<?\x19l2\xb9YF\x94\x9e\xb2\x05i\x12A\xde\xc0&\xff\x87\xf5\xa4\xf9\xb9\xc2\x82\xa5:\x8a\x977\x9dX\xef\xc7+\r\xe5\xad\x01T\xc8\x8c\x96!\x99k\xf9\x99\x89\xca\x98\x16\xdb\xbc\xcfF\x85\xdf\xdf51\xe6D\xa5@\xf3\x97.M\x1d\x03\x1d\xa1\xa4\x15\xcc_|\xc8\x0c+X\xad^\x06b\xd3\x14\xc8\xebM\xfe\x18\xd5;\x1e\xad\x95B\xc8\x84\x97Nm\t\x00c\\U\xe8\xe2=\x16\x01H\xfd\xe1o\x96\x85\'n\x9a\x9f\xab\xad*}\x96K`d\xc5\xe9\xc8\xa2\xb6s"\xff\xa6j\x86r@\x1fK\x0cM\xae\x80;\xcbXU\x05\x12_{<\xcd\xebD5\xd9\xbb\xff\xa9\x84\t\x91b\x8d]\xc7w\xe0\x98\xf7H\x98\xad\x08|\xbc\xbb-\xb0}\x937\xe2/G\x13v\x90Z\xee\x94\x01!H\x7fi\xbbN]\xa3\xda\xbe\xc1\x96\xff}\x8c\xab\xbd~l\x16)\xdf\x82N\xa2\xb1v\xd7w\x9ab\xab\x0f\xf6\x86=\xe0\xe0\xa3\xc6\xa9\xcc\x13&Sv\xd1s\xfc\x1a\x8b\x10\xce\xddY\xad\xcd\xfb\xcf\x07xCe\xf0\xeb\x928\xfdg\xd2c\xc7cH\xcd\xe9fMo\xa9\x96\x9c\xc3\xd2\x89\xc2\x10)3\xecr\xca7\xde\xaf\xc1\xea\xdf\xae\x0ce\xdd.\xde5I\xf7\xaf*\x01\\\x00\xfc\xc6\xf5D\x05\x97x\x9b\xc8U\x95ne~:\x87', content_range='0-9999')
+E        +    where patch = <harness.Client object at 0xffff86d84500>.patch
+
+test_blobd.py:538: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:40,300 INFO blobd listening on 127.0.0.1:58783 (root=/tmp/blobd-verifier/test_c6_patch_content_range_and_concurrency/store)
+2026-12-15 07:17:40,362 INFO 127.0.0.1 "GET /health HTTP/1.1" 200 -
+2026-12-15 07:17:40,363 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:40,363 INFO 127.0.0.1 "PATCH /uploads/e7f43cda236d476eacb47d3e4443b88c HTTP/1.1" 202 -
+2026-12-15 07:17:40,363 INFO 127.0.0.1 "PATCH /uploads/e7f43cda236d476eacb47d3e4443b88c HTTP/1.1" 202 -
+_________________ test_c7_memory_bounded_serve_and_external_gc _________________
+
+work = <conftest.Work object at 0xffff86d85af0>, uidgid = (990, 990)
+
+    def test_c7_memory_bounded_serve_and_external_gc(work, uidgid):
+        uid, gid = uidgid
+        root = work.dir("store")
+        make_store(root, 6, uid=uid, gid=gid, now=time.time(), n_indexes=4, n_garbage=20000,
+                   garbage_size=(64, 256))
+        dm = work.daemon(root, grace=600).start()
+        c = dm.client(timeout=600)
+        sampler = MemorySampler(dm)
+        sampler.start()
+        try:
+            big1, big2 = 192 * MiB, 96 * MiB
+            d1, d2 = stream_digest(61, big1), stream_digest(62, big2)
+            up = c.start_upload()
+            assert c.upload_stream(up, gen_chunks(61, big1), big1) == 202
+            assert c.finish(up, d1) == 201
+            up = c.start_upload()
+            assert c.finish_stream(up, d2, gen_chunks(62, big2), big2) == 201
+            for d, n in ((d1, big1), (d2, big2)):
+                st, got, size = c.blob_digest(d)
+                assert (st, got, size) == (200, d, n)
+            cfg = b'{"architecture":"amd64","os":"linux"}'
+            assert c.upload(cfg) == 201
+            body = manifest_bytes({"digest": sha(cfg), "size": len(cfg)},
+                                  [{"digest": d1, "size": big1}, {"digest": d2, "size": big2}])
+            assert c.push("big", "1", body)[0] == 201
+            assert c.req("DELETE", "/manifests/big/1")[0] == 202
+            old = time.time() - 3 * DAY
+            for d in (d1, d2):
+                os.utime(StoreWriter(root).blob_path(d), (old, old))
+            rc, _out, err = run_gc_cli(root, dm.config, timeout=600)
+            assert rc == 0, err
+            assert c.head(d1) == 404 and c.head(d2) == 404
+        finally:
+            peak = sampler.finish()
+            print(f"C7 combined peak RSS (serve + external gc): {peak / 1024:.1f} MiB")
+>       assert peak <= LIMIT_KIB, f"combined peak RSS {peak / 1024:.1f} MiB exceeds 96 MiB"
+E       AssertionError: combined peak RSS 430.6 MiB exceeds 96 MiB
+E       assert 440912 <= 98304
+
+test_blobd.py:606: AssertionError
+----------------------------- Captured stdout call -----------------------------
+C7 combined peak RSS (serve + external gc): 430.6 MiB
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:40,984 INFO blobd listening on 127.0.0.1:51089 (root=/tmp/blobd-verifier/test_c7_memory_bounded_serve_and_external_gc/store)
+2026-12-15 07:17:41,053 INFO 127.0.0.1 "GET /health HTTP/1.1" 200 -
+2026-12-15 07:17:41,175 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:41,231 INFO 127.0.0.1 "PATCH /uploads/35302ad773bb43cea5a8340b6fc0fc2e HTTP/1.1" 202 -
+2026-12-15 07:17:41,994 INFO blob sha256:d2fca3032c0e154be222fadbaf8b0161077aa7a345d85a49fe95733111036b47 committed (201326592 bytes)
+2026-12-15 07:17:41,994 INFO 127.0.0.1 "PUT /uploads/35302ad773bb43cea5a8340b6fc0fc2e?digest=sha256:d2fca3032c0e154be222fadbaf8b0161077aa7a345d85a49fe95733111036b47 HTTP/1.1" 201 -
+2026-12-15 07:17:41,995 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:42,430 INFO blob sha256:f9cba442d634dd54dd1777057e20da1c5c53472284c9f8eb1b433be9e5581b7a committed (100663296 bytes)
+2026-12-15 07:17:42,434 INFO 127.0.0.1 "PUT /uploads/e08814b85ae141f1a933cdf255a942df?digest=sha256:f9cba442d634dd54dd1777057e20da1c5c53472284c9f8eb1b433be9e5581b7a HTTP/1.1" 201 -
+2026-12-15 07:17:42,452 INFO 127.0.0.1 "GET /blobs/sha256:d2fca3032c0e154be222fadbaf8b0161077aa7a345d85a49fe95733111036b47 HTTP/1.1" 200 -
+2026-12-15 07:17:42,541 INFO 127.0.0.1 "GET /blobs/sha256:f9cba442d634dd54dd1777057e20da1c5c53472284c9f8eb1b433be9e5581b7a HTTP/1.1" 200 -
+2026-12-15 07:17:42,584 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:42,584 INFO 127.0.0.1 "PATCH /uploads/1e9a3414492f402788a9a5f8dde3abf4 HTTP/1.1" 202 -
+2026-12-15 07:17:42,585 INFO blob sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf committed (37 bytes)
+2026-12-15 07:17:42,585 INFO 127.0.0.1 "PUT /uploads/1e9a3414492f402788a9a5f8dde3abf4?digest=sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf HTTP/1.1" 201 -
+2026-12-15 07:17:42,585 INFO manifest big:1 stored (3 blobs)
+2026-12-15 07:17:42,585 INFO 127.0.0.1 "PUT /manifests/big/1 HTTP/1.1" 201 -
+2026-12-15 07:17:42,586 INFO manifest big:1 deleted
+2026-12-15 07:17:42,586 INFO 127.0.0.1 "DELETE /manifests/big/1 HTTP/1.1" 202 -
+2026-12-15 07:17:42,964 INFO 127.0.0.1 "HEAD /blobs/sha256:d2fca3032c0e154be222fadbaf8b0161077aa7a345d85a49fe95733111036b47 HTTP/1.1" 404 -
+2026-12-15 07:17:42,964 INFO 127.0.0.1 "HEAD /blobs/sha256:f9cba442d634dd54dd1777057e20da1c5c53472284c9f8eb1b433be9e5581b7a HTTP/1.1" 404 -
+____________________ test_c8_upload_sessions_and_durability ____________________
+
+work = <conftest.Work object at 0xffff86d82840>, uidgid = (990, 990)
+
+    def test_c8_upload_sessions_and_durability(work, uidgid):
+        uid, gid = uidgid
+        rng = random.Random(70)
+        root = work.dir("store")
+        info = make_store(root, 70, uid=uid, gid=gid, now=time.time(), n_indexes=1, n_garbage=10)
+        w = StoreWriter(root, uid, gid)
+        stale = ["%032x" % rng.getrandbits(128) for _ in range(3)]
+        for i, u in enumerate(stale):
+            w.put_upload(u, rng.randbytes(4000), time.time() - (i + 2) * DAY)
+        dm = work.daemon(root, grace=600).start()
+        c = dm.client()
+        idle = c.start_upload()
+        active = c.start_upload()
+        data = rng.randbytes(200_000)
+        assert c.patch(active, data[:100_000]) == 202
+        rc, _out, err = run_gc_cli(root, dm.config)
+        assert rc == 0, err
+        present = set(os.listdir(os.path.join(root, "uploads")))
+>       assert not [u for u in stale if u in present], "expired upload sessions not collected"
+E       AssertionError: expired upload sessions not collected
+E       assert not ['b3fb08f34b48c38b1e51a921e8e6a305', '52797fda22e8678773374ae0759d7578', 'd1df91552796bfbc1b5f16affebc4cbc']
+
+test_blobd.py:628: AssertionError
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:43,063 INFO blobd listening on 127.0.0.1:53571 (root=/tmp/blobd-verifier/test_c8_upload_sessions_and_durability/store)
+2026-12-15 07:17:43,129 INFO 127.0.0.1 "GET /health HTTP/1.1" 200 -
+2026-12-15 07:17:43,129 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:43,130 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:43,130 INFO 127.0.0.1 "PATCH /uploads/8d12486e6ff144339dc131df73fe4182 HTTP/1.1" 202 -
+==================================== PASSES ====================================
+--------------------------- Captured stdout teardown ---------------------------
+--- blobd log tail ---
+2026-12-15 07:17:43,246 INFO blobd listening on 127.0.0.1:35225 (root=/tmp/blobd-verifier/test_c8_api_and_layout_compatibility/store)
+2026-12-15 07:17:43,315 INFO 127.0.0.1 "GET /health HTTP/1.1" 200 -
+2026-12-15 07:17:43,315 INFO 127.0.0.1 "GET /manifests HTTP/1.1" 200 -
+2026-12-15 07:17:43,315 INFO 127.0.0.1 "GET /manifests/svc-008-0/1.0.5 HTTP/1.1" 200 -
+2026-12-15 07:17:43,316 INFO 127.0.0.1 "HEAD /blobs/sha256:3bf04c7b8d62e2cf6f0252b47979b06d0d0d13baf6fea2332730f58280148c5a HTTP/1.1" 200 -
+2026-12-15 07:17:43,316 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:43,316 INFO 127.0.0.1 "PATCH /uploads/3f839b06b95041ab90fe42482db2affd HTTP/1.1" 202 -
+2026-12-15 07:17:43,316 INFO 127.0.0.1 "GET /uploads/3f839b06b95041ab90fe42482db2affd HTTP/1.1" 200 -
+2026-12-15 07:17:43,317 INFO 127.0.0.1 "DELETE /uploads/3f839b06b95041ab90fe42482db2affd HTTP/1.1" 204 -
+2026-12-15 07:17:43,317 INFO 127.0.0.1 "GET /uploads/3f839b06b95041ab90fe42482db2affd HTTP/1.1" 404 -
+2026-12-15 07:17:43,317 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:43,317 INFO 127.0.0.1 "PATCH /uploads/60544087690545cbae3f243172a29739 HTTP/1.1" 202 -
+2026-12-15 07:17:43,318 INFO blob sha256:8a7ec9d164e3b7df7648e45a85ddfc27be7d8738485e5da6c26826c3ac2548e3 committed (1952 bytes)
+2026-12-15 07:17:43,318 INFO 127.0.0.1 "PUT /uploads/60544087690545cbae3f243172a29739?digest=sha256:8a7ec9d164e3b7df7648e45a85ddfc27be7d8738485e5da6c26826c3ac2548e3 HTTP/1.1" 201 -
+2026-12-15 07:17:43,318 INFO 127.0.0.1 "POST /uploads HTTP/1.1" 202 -
+2026-12-15 07:17:43,319 INFO 127.0.0.1 "PATCH /uploads/a8aa670f0a8a4143872aa7214254d183 HTTP/1.1" 202 -
+2026-12-15 07:17:43,319 INFO blob sha256:d127ebd23698b531b34219cef9ce635173baea15107a70bb4b72fc7f3a8bc53a committed (455 bytes)
+2026-12-15 07:17:43,319 INFO 127.0.0.1 "PUT /uploads/a8aa670f0a8a4143872aa7214254d183?digest=sha256:d127ebd23698b531b34219cef9ce635173baea15107a70bb4b72fc7f3a8bc53a HTTP/1.1" 201 -
+2026-12-15 07:17:43,319 INFO manifest compat:9.9.9 stored (2 blobs)
+2026-12-15 07:17:43,319 INFO 127.0.0.1 "PUT /manifests/compat/9.9.9 HTTP/1.1" 201 -
+2026-12-15 07:17:43,320 INFO manifest svc-008-0:1.0.5 deleted
+2026-12-15 07:17:43,320 INFO 127.0.0.1 "DELETE /manifests/svc-008-0/1.0.5 HTTP/1.1" 202 -
+2026-12-15 07:17:43,320 INFO 127.0.0.1 "GET /manifests/svc-008-0/1.0.5 HTTP/1.1" 404 -
+----------------- generated xml file: /logs/verifier/junit.xml -----------------
+=========================== short test summary info ============================
+PASSED test_blobd.py::test_c1_manifests_preserved
+PASSED test_blobd.py::test_c1_referenced_blobs_present
+PASSED test_blobd.py::test_c1_every_blob_matches_its_digest
+PASSED test_blobd.py::test_c1_garbage_and_stale_uploads_removed
+PASSED test_blobd.py::test_c8_api_and_layout_compatibility
+FAILED test_blobd.py::test_c1_daemon_serves_production_store - AssertionError...
+FAILED test_blobd.py::test_c2_http_gc_concurrent_with_pushes_and_indexes - As...
+FAILED test_blobd.py::test_c2_external_gc_process_concurrent_with_serve - Ass...
+FAILED test_blobd.py::test_c2_grace_period_and_refinalize - AssertionError: f...
+FAILED test_blobd.py::test_c3_throttled_gc_does_not_block_serve - AssertionEr...
+FAILED test_blobd.py::test_c4_incomplete_manifest_and_index_rejected - assert...
+FAILED test_blobd.py::test_c4_nested_index_depth_and_cycle_safety - Assertion...
+FAILED test_blobd.py::test_c5_stale_gc_state_not_replayed - AssertionError: r...
+FAILED test_blobd.py::test_c5_sigkill_external_gc_and_serve - AssertionError:...
+FAILED test_blobd.py::test_c6_upload_digest_verified - assert 201 == 400
+FAILED test_blobd.py::test_c6_patch_content_range_and_concurrency - assert 20...
+FAILED test_blobd.py::test_c7_memory_bounded_serve_and_external_gc - Assertio...
+FAILED test_blobd.py::test_c8_upload_sessions_and_durability - AssertionError...
+======================== 13 failed, 5 passed in 10.53s =========================

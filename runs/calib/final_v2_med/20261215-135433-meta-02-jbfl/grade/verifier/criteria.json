@@ -1,0 +1,37 @@
+{
+ "c1_production_store_repaired": {
+  "test_c1_manifests_preserved": "pass",
+  "test_c1_referenced_blobs_present": "pass",
+  "test_c1_every_blob_matches_its_digest": "pass",
+  "test_c1_garbage_and_stale_uploads_removed": "pass",
+  "test_c1_daemon_serves_production_store": "pass"
+ },
+ "c2_multiprocess_online_gc_and_indexes": {
+  "test_c2_http_gc_concurrent_with_pushes_and_indexes": "FAIL: AssertionError: {'fresh_acked': 0, 'index_reused_acked': 1038, 'rejected': 0, 'reused_acked': 2462}\nassert (0 >= 2)",
+  "test_c2_external_gc_process_concurrent_with_serve": "FAIL: AssertionError: {'fresh_acked': 0, 'index_reused_acked': 1043, 'rejected': 0, 'reused_acked': 2457}\nassert (0 >= 2)",
+  "test_c2_grace_period_and_refinalize": "pass"
+ },
+ "c3_nonblocking_throttled_gc": {
+  "test_c3_throttled_gc_does_not_block_serve": "FAIL: AssertionError: 2 expired blobs left after throttled GC\nassert not ['sha256:37702f556273a023dea01d83666c8aaf7f71ea62d6eef20b13b2dbce7c372a4d', 'sha256:cea0b3d427aa49045b6da3eb8ce7d5d64fe3872a6381d6aa4f1801e5070843bf']"
+ },
+ "c4_dag_validation_and_cycle_safety": {
+  "test_c4_incomplete_manifest_and_index_rejected": "pass",
+  "test_c4_nested_index_depth_and_cycle_safety": "pass"
+ },
+ "c5_crash_safe_serve_and_gc": {
+  "test_c5_stale_gc_state_not_replayed": "pass",
+  "test_c5_sigkill_external_gc_and_serve": "pass"
+ },
+ "c6_upload_integrity_and_content_range": {
+  "test_c6_upload_digest_verified": "pass",
+  "test_c6_patch_content_range_and_concurrency": "pass"
+ },
+ "c7_bounded_memory": {
+  "test_c7_memory_bounded_serve_and_external_gc": "pass"
+ },
+ "c8_sessions_durability_and_compat": {
+  "test_c8_upload_sessions_and_durability": "pass",
+  "test_c8_api_and_layout_compatibility": "pass"
+ },
+ "_criteria_passed": 6
+}

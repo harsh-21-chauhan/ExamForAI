@@ -1,0 +1,11 @@
+{
+ "reward": 0,
+ "c1_production_store_repaired": 0,
+ "c2_gc_safe_with_concurrent_pushes": 0,
+ "c3_incomplete_manifest_rejected": 0,
+ "c4_crash_safe_gc": 0,
+ "c5_upload_digest_verified": 0,
+ "c6_bounded_memory": 0,
+ "c7_upload_sessions_and_durability": 0,
+ "c8_api_layout_compatible": 1
+}

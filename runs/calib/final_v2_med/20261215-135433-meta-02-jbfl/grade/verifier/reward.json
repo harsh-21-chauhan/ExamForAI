@@ -1,0 +1,11 @@
+{
+ "reward": 0,
+ "c1_production_store_repaired": 1,
+ "c2_multiprocess_online_gc_and_indexes": 0,
+ "c3_nonblocking_throttled_gc": 0,
+ "c4_dag_validation_and_cycle_safety": 1,
+ "c5_crash_safe_serve_and_gc": 1,
+ "c6_upload_integrity_and_content_range": 1,
+ "c7_bounded_memory": 1,
+ "c8_sessions_durability_and_compat": 1
+}
