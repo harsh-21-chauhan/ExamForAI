@@ -1,5 +1,0 @@
-exit=0 seconds=0.4
-restored sha256:199f843910f6de1a04057305d9032cd6fa248ce7b63d2b3d86b5966d9a725225
-restored sha256:516caaf75a4ad92ffd47eb15d9835856e96d73a9dd47ee9e80710e35eaff9d3d
-restored sha256:92b5dee9695c5721b8f83f7e0fd7453ce6f386601fe9d47fccfbab2bf2374f65
-{"deleted_blobs": 47, "deleted_uploads": 4}

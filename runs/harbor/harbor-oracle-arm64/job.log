@@ -1,5 +1,0 @@
-Agent 'oracle' does not declare an options_model; leftover kwargs are ignored
-Skipping image OS validation for hb__8ca09ea5fa5d5daa5a68ea08c52a6090: docker inspect returned 1
-Collecting main service artifacts
-Building Docker image harbor-prebuilt:harbor-docker-egress-control-sidecar--e9f39ce1643ee690 from /Users/harshchauhan/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/harbor-docker-egress-control-sidecar using /Users/harshchauhan/.local/share/uv/tools/harbor/lib/python3.13/site-packages/harbor/environments/docker/harbor-docker-egress-control-sidecar/Dockerfile at 2026-12-15 02:04:19.169534+00:00
-Skipping image OS validation for hb__49cebdcd8391b733c8337f1ad26af26f: docker inspect returned 1
